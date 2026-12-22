@@ -49,21 +49,47 @@ const isEvidenceSkill = (skillName: string) => {
   );
 };
 
-const AboutBento = () => {
+const LocalTimeReadout = () => {
   const [now, setNow] = useState(() => new Date());
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const [activeCategoryId, setActiveCategoryId] = useState(
-    skillCategories[0]?.id ?? "ai-llm"
-  );
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setNow(new Date());
+      if (!document.hidden) {
+        setNow(new Date());
+      }
     }, 1000);
     return () => window.clearInterval(timer);
   }, []);
 
   const { time, day } = formatIST(now);
+
+  return (
+    <div className="rounded-xl bg-black/40 border border-white/[0.08] p-5 mb-6">
+      <div className="flex items-baseline justify-between gap-2 mb-2">
+        <span className="mono text-3xl sm:text-4xl font-semibold tracking-tight text-foreground tabular-nums">
+          {time}
+        </span>
+        <span className="mono text-xs text-primary uppercase tracking-wider">
+          IST · UTC+5:30
+        </span>
+      </div>
+      <div className="flex items-center justify-between text-xs text-muted-foreground mono">
+        <span>{day}</span>
+        <span className="inline-flex items-center gap-1 text-foreground/75">
+          <MapPin size={12} className="text-primary" />
+          {profile.location}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+const AboutBento = () => {
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [activeCategoryId, setActiveCategoryId] = useState(
+    skillCategories[0]?.id ?? "ai-llm"
+  );
+
   const activeCategory =
     skillCategories.find((c) => c.id === activeCategoryId) ?? skillCategories[0];
 
@@ -81,7 +107,7 @@ const AboutBento = () => {
   };
 
   return (
-    <section id="about" className="section-padding relative">
+    <section id="about" className="section-padding relative cv-auto">
       <div className="container-custom">
         <SectionIndex
           index="01"
@@ -141,23 +167,7 @@ const AboutBento = () => {
                 </span>
               </div>
 
-              <div className="rounded-xl bg-black/40 border border-white/[0.08] p-5 mb-6">
-                <div className="flex items-baseline justify-between gap-2 mb-2">
-                  <span className="mono text-3xl sm:text-4xl font-semibold tracking-tight text-foreground tabular-nums">
-                    {time}
-                  </span>
-                  <span className="mono text-xs text-primary uppercase tracking-wider">
-                    IST · UTC+5:30
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground mono">
-                  <span>{day}</span>
-                  <span className="inline-flex items-center gap-1 text-foreground/75">
-                    <MapPin size={12} className="text-primary" />
-                    {profile.location}
-                  </span>
-                </div>
-              </div>
+              <LocalTimeReadout />
 
               <p className="text-sm text-muted-foreground leading-relaxed mb-6">
                 Available for AI/LLM engineering internships, full-stack product

@@ -14,7 +14,7 @@ const Journey = () => {
   const spineHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
 
   return (
-    <section id="journey" className="section-padding relative scroll-mt-20">
+    <section id="journey" className="section-padding relative scroll-mt-20 cv-auto">
       <div className="container-custom">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
           <div className="lg:col-span-4">

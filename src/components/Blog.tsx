@@ -6,7 +6,7 @@ import { posts } from "@/data/posts";
 
 const Blog = () => {
   return (
-    <section id="blog" className="section-padding relative scroll-mt-20">
+    <section id="blog" className="section-padding relative scroll-mt-20 cv-auto">
       <div className="container-custom">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <SectionIndex

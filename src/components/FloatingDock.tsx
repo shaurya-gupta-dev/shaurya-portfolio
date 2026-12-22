@@ -122,9 +122,19 @@ export const FloatingDock = ({ onOpenCommand, onOpenContact }: FloatingDockProps
       setActiveSection("home");
     };
 
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        updateActive();
+        ticking = false;
+      });
+    };
+
     updateActive();
-    window.addEventListener("scroll", updateActive, { passive: true });
-    return () => window.removeEventListener("scroll", updateActive);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, [location.pathname]);
 
   const handleItemClick = useCallback(
@@ -163,12 +173,12 @@ export const FloatingDock = ({ onOpenCommand, onOpenContact }: FloatingDockProps
 
   return (
     <>
-      {/* Top Minimal Glass Header Bar */}
+      {/* Top Minimal Header Bar (solid translucent on mobile, blur only on desktop) */}
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-200 ${
           isScrolled
-            ? "bg-[#070709]/80 backdrop-blur-xl border-b border-white/[0.08] py-3"
-            : "bg-gradient-to-b from-[#070709]/80 via-[#070709]/35 to-transparent py-4 sm:py-5"
+            ? "bg-[#0a0b10]/95 md:bg-[#070709]/80 md:backdrop-blur-md border-b border-white/[0.08] py-3"
+            : "bg-gradient-to-b from-[#070709]/85 via-[#070709]/40 to-transparent py-4 sm:py-5"
         }`}
       >
         <div className="container-custom flex items-center justify-between gap-3">

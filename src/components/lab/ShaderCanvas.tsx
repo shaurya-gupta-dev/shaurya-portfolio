@@ -22,8 +22,9 @@ const VERTEX_SHADER_SOURCE = `
   }
 `;
 
-const FRAGMENT_SHADER_SOURCE = `
-  precision highp float;
+// Desktop shader: smooth 3-octave FBM domain-warped liquid obsidian & molten amber
+const FRAGMENT_SHADER_DESKTOP = `
+  precision mediump float;
 
   uniform vec2 u_resolution;
   uniform float u_time;
@@ -31,7 +32,6 @@ const FRAGMENT_SHADER_SOURCE = `
   uniform float u_scroll;
   uniform float u_intensity;
 
-  // 2D Simplex noise (Ashima / Ian McEwan)
   vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
   vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
   vec3 permute(vec3 x) { return mod289(((x * 34.0) + 1.0) * x); }
@@ -66,9 +66,9 @@ const FRAGMENT_SHADER_SOURCE = `
 
   float fbm(vec2 p) {
     float value = 0.0;
-    float amplitude = 0.52;
+    float amplitude = 0.55;
     mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
       value += amplitude * snoise(p);
       p = rot * p * 2.02 + vec2(1.7, 9.2);
       amplitude *= 0.5;
@@ -82,11 +82,8 @@ const FRAGMENT_SHADER_SOURCE = `
 
     vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
     vec2 m = (u_mouse - 0.5) * vec2(aspect, 1.0);
+    p.y -= u_scroll * 0.25;
 
-    // Scroll drift gently shifts the fluid plane
-    p.y -= u_scroll * 0.32;
-
-    // Smooth cursor gravitational warp
     vec2 toMouse = p - m;
     float dist = length(toMouse);
     float mouseFalloff = exp(-dist * dist * 3.8);
@@ -94,22 +91,15 @@ const FRAGMENT_SHADER_SOURCE = `
 
     float t = u_time * 0.16;
 
-    // Double domain-warped FBM for organic molten obsidian flow
     vec2 q = vec2(
       fbm(p * 1.45 + vec2(t * 0.65, -t * 0.42)),
       fbm(p * 1.45 + vec2(5.2, 1.3) + vec2(-t * 0.48, t * 0.55))
     );
 
-    vec2 r = vec2(
-      fbm(p * 1.85 + 1.9 * q + vec2(1.7, 9.2) + 0.18 * t),
-      fbm(p * 1.85 + 1.9 * q + vec2(8.3, 2.8) - 0.15 * t)
-    );
+    float f = fbm(p * 1.4 + 1.6 * q + vec2(0.18 * t, -0.14 * t));
+    float ridge = 1.0 - abs(snoise(p * 2.0 + 1.3 * q + vec2(t * 0.25)));
+    ridge = pow(clamp(ridge, 0.0, 1.0), 3.2);
 
-    float f = fbm(p * 1.35 + 1.65 * r);
-    float ridge = 1.0 - abs(snoise(p * 2.1 + 1.35 * r + vec2(t * 0.25)));
-    ridge = pow(clamp(ridge, 0.0, 1.0), 3.4);
-
-    // Palette: Deep Obsidian -> Warm Charcoal -> Molten Amber -> Incandescent Gold
     vec3 obsidian = vec3(0.027, 0.027, 0.035);
     vec3 charcoal = vec3(0.067, 0.071, 0.094);
     vec3 amber = vec3(0.961, 0.620, 0.043);
@@ -119,16 +109,84 @@ const FRAGMENT_SHADER_SOURCE = `
     float baseMix = clamp(f * 0.5 + 0.5, 0.0, 1.0);
     vec3 col = mix(obsidian, charcoal, smoothstep(0.22, 0.78, baseMix));
 
-    // Molten amber veins along domain ridges & cursor proximity
     float veinMask = smoothstep(0.32, 0.92, ridge) * (0.48 + 0.52 * smoothstep(-0.2, 0.65, length(q)));
     float heat = clamp((veinMask * 1.15 + mouseFalloff * 0.24) * u_intensity, 0.0, 1.2);
 
     col = mix(col, amber, clamp(heat * 0.55, 0.0, 0.85));
     col += gold * pow(clamp(heat, 0.0, 1.0), 2.4) * 0.48;
-    col += bone * pow(clamp(ridge * veinMask * u_intensity, 0.0, 1.0), 5.0) * 0.16;
+    col += bone * pow(clamp(ridge * veinMask * u_intensity, 0.0, 1.0), 5.0) * 0.15;
 
-    // Subtle edge vignette grounding the obsidian frame
     float vignette = smoothstep(1.35, 0.22, length((uv - 0.5) * vec2(1.05, 1.15)));
+    col = mix(obsidian, col, 0.35 + 0.65 * vignette);
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+// Ultra-light mobile shader: single-pass 2-octave FBM (~5x fewer ALU ops/pixel)
+const FRAGMENT_SHADER_MOBILE = `
+  precision mediump float;
+
+  uniform vec2 u_resolution;
+  uniform float u_time;
+  uniform vec2 u_mouse;
+  uniform float u_scroll;
+  uniform float u_intensity;
+
+  vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+  vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+  vec3 permute(vec3 x) { return mod289(((x * 34.0) + 1.0) * x); }
+
+  float snoise(vec2 v) {
+    const vec4 C = vec4(
+      0.211324865405187,
+      0.366025403784439,
+     -0.577350269189626,
+      0.024390243902439
+    );
+    vec2 i  = floor(v + dot(v, C.yy));
+    vec2 x0 = v - i + dot(i, C.xx);
+    vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+    vec4 x12 = x0.xyxy + C.xxzz;
+    x12.xy -= i1;
+    i = mod289(i);
+    vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+    vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+    m = m * m;
+    m = m * m;
+    vec3 x = 2.0 * fract(p * C.www) - 1.0;
+    vec3 h = abs(x) - 0.5;
+    vec3 ox = floor(x + 0.5);
+    vec3 a0 = x - ox;
+    m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+    vec3 g;
+    g.x  = a0.x * x0.x + h.x * x0.y;
+    g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+    return 130.0 * dot(m, g);
+  }
+
+  void main() {
+    vec2 uv = gl_FragCoord.xy / max(u_resolution, vec2(1.0));
+    float aspect = u_resolution.x / max(u_resolution.y, 1.0);
+    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
+    p.y -= u_scroll * 0.2;
+
+    float t = u_time * 0.16;
+    float n1 = snoise(p * 1.35 + vec2(t * 0.5, -t * 0.35));
+    float n2 = snoise(p * 2.1 + vec2(n1 * 0.85 - t * 0.2, n1 * 0.65 + t * 0.3));
+    float ridge = pow(clamp(1.0 - abs(n2), 0.0, 1.0), 3.0);
+
+    vec3 obsidian = vec3(0.027, 0.027, 0.035);
+    vec3 charcoal = vec3(0.070, 0.075, 0.100);
+    vec3 amber = vec3(0.961, 0.620, 0.043);
+    vec3 gold = vec3(0.984, 0.749, 0.141);
+
+    vec3 col = mix(obsidian, charcoal, smoothstep(-0.3, 0.6, n1));
+    float heat = clamp(ridge * 1.1 * u_intensity, 0.0, 1.0);
+    col = mix(col, amber, heat * 0.52);
+    col += gold * (heat * heat) * 0.42;
+
+    float vignette = smoothstep(1.3, 0.2, length((uv - 0.5) * vec2(1.05, 1.15)));
     col = mix(obsidian, col, 0.35 + 0.65 * vignette);
 
     gl_FragColor = vec4(col, 1.0);
@@ -214,24 +272,26 @@ export function ShaderCanvas({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const isMobileOrTouch =
+      window.matchMedia?.("(pointer: coarse)").matches ||
+      window.innerWidth < 768;
+
     let disposed = false;
     let rafId = 0;
+    let isVisibleInViewport = true;
     let mode: "webgl" | "canvas2d" = "webgl";
 
-    // Target & damped state
     const pointerTarget = { x: 0.62, y: 0.42 };
     const pointerCurrent = { x: 0.62, y: 0.42 };
     let scrollTarget = 0;
     let scrollCurrent = 0;
 
     const handlePointerMove = (e: PointerEvent) => {
-      if (!interactiveRef.current) return;
+      if (!interactiveRef.current || isMobileOrTouch) return;
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-      const ny = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-      pointerTarget.x = nx;
-      pointerTarget.y = ny;
+      pointerTarget.x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      pointerTarget.y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
     };
 
     const handleScroll = () => {
@@ -239,11 +299,12 @@ export function ShaderCanvas({
       scrollTarget = Math.min(1.5, Math.max(0, window.scrollY / docHeight));
     };
 
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    if (!isMobileOrTouch) {
+      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    }
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
 
-    // Try WebGL unless reduced motion is preferred
     let gl: WebGLRenderingContext | null = null;
     let program: WebGLProgram | null = null;
     let posBuffer: WebGLBuffer | null = null;
@@ -262,15 +323,19 @@ export function ShaderCanvas({
           antialias: false,
           depth: false,
           stencil: false,
-          powerPreference: "high-performance",
+          preserveDrawingBuffer: false,
+          powerPreference: isMobileOrTouch ? "low-power" : "high-performance",
         };
         gl =
           (canvas.getContext("webgl2", opts) as WebGLRenderingContext | null) ||
-          (canvas.getContext("webgl", opts) as WebGLRenderingContext | null) ||
-          (canvas.getContext("experimental-webgl", opts) as WebGLRenderingContext | null);
+          (canvas.getContext("webgl", opts) as WebGLRenderingContext | null);
 
         if (gl) {
-          program = createProgram(gl, VERTEX_SHADER_SOURCE, FRAGMENT_SHADER_SOURCE);
+          program = createProgram(
+            gl,
+            VERTEX_SHADER_SOURCE,
+            isMobileOrTouch ? FRAGMENT_SHADER_MOBILE : FRAGMENT_SHADER_DESKTOP
+          );
           if (!program) {
             gl = null;
           } else {
@@ -305,9 +370,12 @@ export function ShaderCanvas({
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, mode === "webgl" ? 1.75 : 1.5);
-      const width = Math.max(1, Math.floor(rect.width * dpr));
-      const height = Math.max(1, Math.floor(rect.height * dpr));
+      // Fluid gradients upscale smoothly via GPU bilinear filtering; low DPR cuts mobile GPU load 8-12x
+      const targetScale = isMobileOrTouch
+        ? 0.5
+        : Math.min(window.devicePixelRatio || 1, mode === "webgl" ? 1.15 : 1.0);
+      const width = Math.max(1, Math.floor(rect.width * targetScale));
+      const height = Math.max(1, Math.floor(rect.height * targetScale));
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
@@ -336,7 +404,6 @@ export function ShaderCanvas({
       const driftX = Math.sin(timeSec * 0.35) * w * 0.08;
       const driftY = Math.cos(timeSec * 0.28) * h * 0.07 - scrollCurrent * h * 0.14;
 
-      // Primary molten amber lobe following cursor
       const r1 = Math.max(w, h) * 0.52;
       const g1 = ctx2d.createRadialGradient(mx, my, 0, mx, my, r1);
       g1.addColorStop(0, `rgba(251, 191, 36, ${(0.18 * amp).toFixed(3)})`);
@@ -345,7 +412,6 @@ export function ShaderCanvas({
       ctx2d.fillStyle = g1;
       ctx2d.fillRect(0, 0, w, h);
 
-      // Secondary warm charcoal/amber fluid lobe
       const sx = w * 0.35 + driftX;
       const sy = h * 0.62 + driftY;
       const r2 = Math.max(w, h) * 0.58;
@@ -370,11 +436,13 @@ export function ShaderCanvas({
 
     let simTime = 0;
     let lastFrameTime = performance.now();
+    let lastDrawTime = lastFrameTime;
     let lastTelemetryTime = lastFrameTime;
     let framesSinceTelemetry = 0;
     let hasRenderedInitial = false;
+    const minFrameMs = isMobileOrTouch ? 33 : 16; // 30fps cap on mobile, 60fps on desktop
 
-    const emitTelemetry = (now: number, fps: number) => {
+    const emitTelemetry = (fps: number) => {
       if (!onTelemetryRef.current) return;
       onTelemetryRef.current({
         fps,
@@ -395,15 +463,33 @@ export function ShaderCanvas({
     };
     canvas.addEventListener("webglcontextlost", handleContextLost);
 
+    const scheduleNext = () => {
+      if (disposed || prefersReducedMotion || !isVisibleInViewport || document.hidden) {
+        rafId = 0;
+        return;
+      }
+      rafId = window.requestAnimationFrame(renderLoop);
+    };
+
     const renderLoop = (now: number) => {
       if (disposed) return;
+
+      if (!isVisibleInViewport || document.hidden) {
+        rafId = 0;
+        return;
+      }
+
+      if (hasRenderedInitial && now - lastDrawTime < minFrameMs) {
+        scheduleNext();
+        return;
+      }
+      lastDrawTime = now;
 
       const dt = Math.min(0.05, Math.max(0, (now - lastFrameTime) / 1000));
       lastFrameTime = now;
 
       const isPaused = pausedRef.current;
 
-      // Damped interpolation
       const damp = 1 - Math.exp(-dt * 7.5);
       pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * damp;
       pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * damp;
@@ -423,24 +509,43 @@ export function ShaderCanvas({
 
       framesSinceTelemetry += 1;
       const elapsedTelemetry = now - lastTelemetryTime;
-      if (elapsedTelemetry >= 250) {
-        const fps = isPaused
+      if (elapsedTelemetry >= 500) {
+        const fps = isPaused || prefersReducedMotion
           ? 0
-          : prefersReducedMotion
-            ? 0
-            : Math.round((framesSinceTelemetry * 1000) / elapsedTelemetry);
-        emitTelemetry(now, fps);
+          : Math.round((framesSinceTelemetry * 1000) / elapsedTelemetry);
+        emitTelemetry(fps);
         lastTelemetryTime = now;
         framesSinceTelemetry = 0;
       }
 
-      if (!prefersReducedMotion) {
+      scheduleNext();
+    };
+
+    const intersectionObserver =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              const visible = entries.some((entry) => entry.isIntersecting);
+              isVisibleInViewport = visible;
+              if (visible && !rafId && !prefersReducedMotion && !document.hidden) {
+                lastFrameTime = performance.now();
+                rafId = window.requestAnimationFrame(renderLoop);
+              }
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+    intersectionObserver?.observe(canvas);
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden && isVisibleInViewport && !rafId && !prefersReducedMotion) {
+        lastFrameTime = performance.now();
         rafId = window.requestAnimationFrame(renderLoop);
       }
     };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    // Emit initial telemetry once immediately
-    emitTelemetry(lastFrameTime, prefersReducedMotion ? 0 : 60);
+    emitTelemetry(prefersReducedMotion ? 0 : isMobileOrTouch ? 30 : 60);
 
     if (prefersReducedMotion) {
       drawCanvas2D(0);
@@ -451,9 +556,13 @@ export function ShaderCanvas({
     return () => {
       disposed = true;
       if (rafId) window.cancelAnimationFrame(rafId);
+      intersectionObserver?.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       resizeObserver?.disconnect();
       window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", handlePointerMove);
+      if (!isMobileOrTouch) {
+        window.removeEventListener("pointermove", handlePointerMove);
+      }
       window.removeEventListener("scroll", handleScroll);
       canvas.removeEventListener("webglcontextlost", handleContextLost);
       if (gl) {

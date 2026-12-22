@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
   useInView,
@@ -8,6 +8,23 @@ import {
   useSpring,
 } from "framer-motion";
 import { cn } from "@/lib/utils";
+
+function useCanHover(): boolean {
+  const [canHover, setCanHover] = useState<boolean>(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const onChange = (e: MediaQueryListEvent) => setCanHover(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  return canHover;
+}
 
 export interface MagneticButtonProps {
   children: React.ReactNode;
@@ -26,7 +43,7 @@ export interface MagneticButtonProps {
 export function MagneticButton({
   children,
   className,
-  strength = 0.26,
+  strength = 0.24,
   as,
   onClick,
   href,
@@ -38,6 +55,8 @@ export function MagneticButton({
 }: MagneticButtonProps) {
   const ref = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const canHover = useCanHover();
+  const enablePhysics = canHover && !prefersReducedMotion;
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -47,28 +66,72 @@ export function MagneticButton({
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLElement>) => {
-      if (prefersReducedMotion || disabled || !ref.current) return;
+      if (!enablePhysics || disabled || !ref.current) return;
       const rect = ref.current.getBoundingClientRect();
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
       x.set((e.clientX - centerX) * strength);
       y.set((e.clientY - centerY) * strength);
     },
-    [disabled, prefersReducedMotion, strength, x, y]
+    [disabled, enablePhysics, strength, x, y]
   );
 
   const handleMouseLeave = useCallback(() => {
+    if (!enablePhysics) return;
     x.set(0);
     y.set(0);
-  }, [x, y]);
+  }, [enablePhysics, x, y]);
 
   const resolvedTag: "div" | "button" | "a" =
     as ?? (href ? "a" : onClick ? "button" : "div");
 
+  if (!enablePhysics) {
+    const plainClass = cn(
+      "inline-flex items-center justify-center active:scale-[0.98] transition-transform",
+      className
+    );
+    if (resolvedTag === "a") {
+      return (
+        <a
+          href={href}
+          target={target}
+          rel={rel}
+          onClick={onClick as React.MouseEventHandler<HTMLAnchorElement>}
+          className={plainClass}
+          aria-label={ariaLabel}
+        >
+          {children}
+        </a>
+      );
+    }
+    if (resolvedTag === "button") {
+      return (
+        <button
+          type={type}
+          disabled={disabled}
+          onClick={onClick as React.MouseEventHandler<HTMLButtonElement>}
+          className={plainClass}
+          aria-label={ariaLabel}
+        >
+          {children}
+        </button>
+      );
+    }
+    return (
+      <div
+        onClick={onClick as React.MouseEventHandler<HTMLDivElement>}
+        className={plainClass}
+        aria-label={ariaLabel}
+      >
+        {children}
+      </div>
+    );
+  }
+
   const sharedProps = {
     onMouseMove: handleMouseMove,
     onMouseLeave: handleMouseLeave,
-    style: prefersReducedMotion ? undefined : { x: springX, y: springY },
+    style: { x: springX, y: springY },
     className: cn("inline-flex items-center justify-center", className),
     "aria-label": ariaLabel,
   };
@@ -128,6 +191,8 @@ export function SpotlightCard({
 }: SpotlightCardProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const canHover = useCanHover();
+  const enableDesktopEffects = canHover && !prefersReducedMotion;
 
   const rotateXRaw = useMotionValue(0);
   const rotateYRaw = useMotionValue(0);
@@ -137,6 +202,7 @@ export function SpotlightCard({
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
+      if (!enableDesktopEffects) return;
       const el = cardRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -146,20 +212,37 @@ export function SpotlightCard({
       el.style.setProperty("--mx", `${px}px`);
       el.style.setProperty("--my", `${py}px`);
 
-      if (tilt && !prefersReducedMotion && rect.width > 0 && rect.height > 0) {
+      if (tilt && rect.width > 0 && rect.height > 0) {
         const nx = (px / rect.width - 0.5) * 2;
         const ny = (py / rect.height - 0.5) * 2;
-        rotateXRaw.set(-ny * 4.5);
-        rotateYRaw.set(nx * 4.5);
+        rotateXRaw.set(-ny * 4.0);
+        rotateYRaw.set(nx * 4.0);
       }
     },
-    [prefersReducedMotion, rotateXRaw, rotateYRaw, tilt]
+    [enableDesktopEffects, rotateXRaw, rotateYRaw, tilt]
   );
 
   const handleMouseLeave = useCallback(() => {
+    if (!enableDesktopEffects) return;
     rotateXRaw.set(0);
     rotateYRaw.set(0);
-  }, [rotateXRaw, rotateYRaw]);
+  }, [enableDesktopEffects, rotateXRaw, rotateYRaw]);
+
+  // On touch/mobile devices, render a zero-overhead static container
+  if (!enableDesktopEffects) {
+    return (
+      <div
+        onClick={onClick}
+        className={cn(
+          "relative overflow-hidden rounded-xl lab-surface bg-[#0a0b0f]/95",
+          onClick && "cursor-pointer",
+          className
+        )}
+      >
+        <div className="relative z-10 h-full">{children}</div>
+      </div>
+    );
+  }
 
   return (
     <motion.div
@@ -168,7 +251,7 @@ export function SpotlightCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={
-        tilt && !prefersReducedMotion
+        tilt
           ? {
               transformPerspective: 950,
               rotateX,
@@ -182,7 +265,6 @@ export function SpotlightCard({
         className
       )}
     >
-      {/* Cursor-tracked radial molten amber spotlight */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -inset-px rounded-xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
@@ -191,7 +273,6 @@ export function SpotlightCard({
             "radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(245, 158, 11, 0.13), rgba(251, 191, 36, 0.04) 40%, transparent 72%)",
         }}
       />
-      {/* Top specular hairline */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
@@ -212,10 +293,10 @@ export function MaskReveal({
   children,
   className,
   delay = 0,
-  duration = 0.65,
+  duration = 0.55,
 }: MaskRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const isInView = useInView(ref, { once: true, margin: "-40px" });
+  const isInView = useInView(ref, { once: true, margin: "-20px" });
   const prefersReducedMotion = useReducedMotion();
 
   if (prefersReducedMotion) {
@@ -256,7 +337,7 @@ export function ScrollProgressRail({ className }: ScrollProgressRailProps) {
       aria-hidden="true"
       style={{ scaleX }}
       className={cn(
-        "fixed top-0 left-0 right-0 z-[60] h-[2px] origin-left pointer-events-none bg-gradient-to-r from-amber-600 via-amber-400 to-[#f3efe6] shadow-[0_0_12px_rgba(245,158,11,0.55)]",
+        "fixed top-0 left-0 right-0 z-[60] h-[2px] origin-left pointer-events-none bg-gradient-to-r from-amber-600 via-amber-400 to-[#f3efe6]",
         className
       )}
     />

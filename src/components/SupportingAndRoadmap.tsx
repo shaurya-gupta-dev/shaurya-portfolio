@@ -100,7 +100,7 @@ const SupportingAndRoadmap = () => {
   ];
 
   return (
-    <section id="lab" className="section-padding relative scroll-mt-20">
+    <section id="lab" className="section-padding relative scroll-mt-20 cv-auto">
       <div className="container-custom">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <SectionIndex

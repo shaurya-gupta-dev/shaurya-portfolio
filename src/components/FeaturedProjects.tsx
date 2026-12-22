@@ -1,8 +1,52 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ExternalLink, Github, Layers } from "lucide-react";
 import { SectionIndex, SpotlightCard } from "@/components/lab/MotionPrimitives";
 import { ProjectPlayground } from "@/components/lab/ProjectPlayground";
-import { getFlagshipProjects, type Project } from "@/data/projects";
+import { getFlagshipProjects, type PlaygroundType, type Project } from "@/data/projects";
+
+const LazyPlayground = ({
+  type,
+  compact,
+}: {
+  type: PlaygroundType;
+  compact?: boolean;
+}) => {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || mounted) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setMounted(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setMounted(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: "260px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [mounted]);
+
+  return (
+    <div ref={hostRef} className="min-h-[210px]">
+      {mounted ? (
+        <ProjectPlayground type={type} compact={compact} />
+      ) : (
+        <div className="h-[210px] rounded-xl border border-white/[0.08] bg-white/[0.02] flex items-center justify-center mono text-xs text-muted-foreground">
+          Initializing interactive simulator...
+        </div>
+      )}
+    </div>
+  );
+};
 
 const StatusBadge = ({
   status,
@@ -38,7 +82,7 @@ const FeaturedProjects = () => {
   const secondary = flagships.slice(1, 5);
 
   return (
-    <section id="projects" className="section-padding relative scroll-mt-20">
+    <section id="projects" className="section-padding relative scroll-mt-20 cv-auto">
       <div className="container-custom">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <SectionIndex
@@ -159,7 +203,7 @@ const FeaturedProjects = () => {
                 </div>
 
                 <div className="lg:col-span-6">
-                  <ProjectPlayground
+                  <LazyPlayground
                     type={lead.playgroundType ?? "truthbuy"}
                     compact
                   />
@@ -199,7 +243,7 @@ const FeaturedProjects = () => {
 
                 {project.playgroundType && (
                   <div className="mb-5">
-                    <ProjectPlayground type={project.playgroundType} compact />
+                    <LazyPlayground type={project.playgroundType} compact />
                   </div>
                 )}
               </div>
