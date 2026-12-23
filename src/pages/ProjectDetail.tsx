@@ -327,9 +327,9 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
 
   return (
     <div className="min-h-screen bg-black text-foreground flex flex-col">
-      <main className="flex-1 pt-28 md:pt-32 pb-24">
+      <main className="flex-1 pt-24 md:pt-28 pb-24">
         <article className="container-custom">
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <Link
               to="/projects"
               className="inline-flex items-center gap-2 mono text-xs text-zinc-400 hover:text-white transition-colors"
@@ -346,9 +346,9 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-12 pb-10 border-b border-white/[0.09]"
+            className="mb-10 pb-8 border-b border-white/[0.09]"
           >
-            <div className="flex flex-wrap items-center gap-2.5 mb-5">
+            <div className="flex flex-wrap items-center gap-2.5 mb-4">
               <span className="mono text-xs text-white">{project.id}</span>
               <span className="mono text-xs text-zinc-600">·</span>
               <span className="mono text-xs text-zinc-400">{project.year}</span>
@@ -370,13 +370,13 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-3">
               {project.title}
             </h1>
-            <p className="mono text-sm text-zinc-300 mb-4">{project.subtitle}</p>
-            <p className="text-lg md:text-xl text-zinc-400 max-w-3xl leading-relaxed">
+            <p className="mono text-sm text-zinc-300 mb-3">{project.subtitle}</p>
+            <p className="text-base md:text-lg text-zinc-400 max-w-3xl leading-relaxed">
               {project.description}
             </p>
 
             {project.image && (
-              <div className="mt-8 overflow-hidden rounded-2xl border border-white/[0.1] bg-[#060607] aspect-[16/9] max-h-[460px] w-full">
+              <div className="mt-6 overflow-hidden rounded-2xl border border-white/[0.1] bg-[#060607] aspect-[16/9] max-h-[380px] w-full">
                 <img
                   src={project.image}
                   alt={project.title}

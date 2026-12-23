@@ -316,7 +316,7 @@ const PostDetail = ({ onOpenContact }: PostDetailProps) => {
         className="fixed top-0 left-0 right-0 h-[2px] bg-white origin-left z-[60] pointer-events-none"
       />
 
-      <main className="flex-1 pt-28 md:pt-32 pb-24">
+      <main className="flex-1 pt-24 md:pt-28 pb-24">
         <article ref={articleRef} className="container-custom">
           <div className="max-w-3xl mb-8 flex flex-wrap items-center justify-between gap-4">
             <Link

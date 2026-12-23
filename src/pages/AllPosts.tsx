@@ -37,7 +37,7 @@ const AllPosts = ({ onOpenContact }: AllPostsProps) => {
 
   return (
     <div className="min-h-screen bg-black text-foreground flex flex-col">
-      <main className="flex-1 pt-28 md:pt-32 pb-24">
+      <main className="flex-1 pt-24 md:pt-28 pb-24">
         <div className="container-custom">
           <div className="mb-8 flex items-center justify-between gap-4">
             <Link

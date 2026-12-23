@@ -146,14 +146,14 @@ const FeaturedProjects = () => {
       <div
         ref={railRef}
         onScroll={handleRailScroll}
-        className="flex gap-6 overflow-x-auto snap-x snap-mandatory md:snap-none scroll-pl-5 md:scroll-pl-10 px-5 md:px-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))] pb-4 no-scrollbar"
+        className="flex gap-6 overflow-x-auto snap-x snap-mandatory md:snap-none scroll-pl-5 sm:scroll-pl-8 lg:scroll-pl-14 px-5 sm:px-8 lg:px-[max(3.5rem,calc((100vw-90rem)/2+3.5rem))] pb-4 no-scrollbar"
       >
         {flagships.map((project, index) => (
           <DirectionalReveal
             key={project.id}
             direction="right"
             delay={Math.min(index * 0.06, 0.24)}
-            className="snap-start shrink-0 w-[86vw] sm:w-[70vw] md:w-[56vw] lg:w-[540px]"
+            className="snap-start shrink-0 w-[86vw] sm:w-[68vw] md:w-[46vw] lg:w-[460px] xl:w-[500px]"
           >
             <article
               data-project-card
