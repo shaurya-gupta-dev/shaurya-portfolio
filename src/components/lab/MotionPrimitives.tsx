@@ -6,6 +6,7 @@ import {
   useReducedMotion,
   useScroll,
   useSpring,
+  useTransform,
 } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -43,7 +44,7 @@ export interface MagneticButtonProps {
 export function MagneticButton({
   children,
   className,
-  strength = 0.24,
+  strength = 0.22,
   as,
   onClick,
   href,
@@ -61,8 +62,8 @@ export function MagneticButton({
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
-  const springX = useSpring(x, { stiffness: 260, damping: 20, mass: 0.5 });
-  const springY = useSpring(y, { stiffness: 260, damping: 20, mass: 0.5 });
+  const springX = useSpring(x, { stiffness: 280, damping: 22, mass: 0.45 });
+  const springY = useSpring(y, { stiffness: 280, damping: 22, mass: 0.45 });
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLElement>) => {
@@ -186,99 +187,46 @@ export interface SpotlightCardProps {
 export function SpotlightCard({
   children,
   className,
-  tilt = true,
   onClick,
 }: SpotlightCardProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const prefersReducedMotion = useReducedMotion();
   const canHover = useCanHover();
-  const enableDesktopEffects = canHover && !prefersReducedMotion;
-
-  const rotateXRaw = useMotionValue(0);
-  const rotateYRaw = useMotionValue(0);
-
-  const rotateX = useSpring(rotateXRaw, { stiffness: 220, damping: 24, mass: 0.6 });
-  const rotateY = useSpring(rotateYRaw, { stiffness: 220, damping: 24, mass: 0.6 });
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!enableDesktopEffects) return;
+      if (!canHover) return;
       const el = cardRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-
-      el.style.setProperty("--mx", `${px}px`);
-      el.style.setProperty("--my", `${py}px`);
-
-      if (tilt && rect.width > 0 && rect.height > 0) {
-        const nx = (px / rect.width - 0.5) * 2;
-        const ny = (py / rect.height - 0.5) * 2;
-        rotateXRaw.set(-ny * 4.0);
-        rotateYRaw.set(nx * 4.0);
-      }
+      el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      el.style.setProperty("--my", `${e.clientY - rect.top}px`);
     },
-    [enableDesktopEffects, rotateXRaw, rotateYRaw, tilt]
+    [canHover]
   );
 
-  const handleMouseLeave = useCallback(() => {
-    if (!enableDesktopEffects) return;
-    rotateXRaw.set(0);
-    rotateYRaw.set(0);
-  }, [enableDesktopEffects, rotateXRaw, rotateYRaw]);
-
-  // On touch/mobile devices, render a zero-overhead static container
-  if (!enableDesktopEffects) {
-    return (
-      <div
-        onClick={onClick}
-        className={cn(
-          "relative overflow-hidden rounded-xl lab-surface bg-[#0a0b0f]/95",
-          onClick && "cursor-pointer",
-          className
-        )}
-      >
-        <div className="relative z-10 h-full">{children}</div>
-      </div>
-    );
-  }
-
   return (
-    <motion.div
+    <div
       ref={cardRef}
       onClick={onClick}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={
-        tilt
-          ? {
-              transformPerspective: 950,
-              rotateX,
-              rotateY,
-            }
-          : undefined
-      }
+      onMouseMove={canHover ? handleMouseMove : undefined}
       className={cn(
-        "group relative overflow-hidden rounded-xl lab-surface bg-[#0a0b0f]/90 transition-colors duration-300 hover:border-amber-500/30",
+        "group relative overflow-hidden rounded-2xl minimal-card transition-colors duration-300 hover:border-white/25",
         onClick && "cursor-pointer",
         className
       )}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-px rounded-xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background:
-            "radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(245, 158, 11, 0.13), rgba(251, 191, 36, 0.04) 40%, transparent 72%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-      />
+      {canHover && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{
+            background:
+              "radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.07), transparent 68%)",
+          }}
+        />
+      )}
       <div className="relative z-10 h-full">{children}</div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -293,7 +241,7 @@ export function MaskReveal({
   children,
   className,
   delay = 0,
-  duration = 0.55,
+  duration = 0.6,
 }: MaskRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const isInView = useInView(ref, { once: true, margin: "-20px" });
@@ -306,16 +254,204 @@ export function MaskReveal({
   return (
     <div ref={ref} className={cn("overflow-hidden", className)}>
       <motion.div
-        initial={{ y: "100%", opacity: 0 }}
-        animate={isInView ? { y: "0%", opacity: 1 } : { y: "100%", opacity: 0 }}
+        initial={{ y: "105%", opacity: 0 }}
+        animate={isInView ? { y: "0%", opacity: 1 } : { y: "105%", opacity: 0 }}
         transition={{
           duration,
           delay,
-          ease: [0.22, 1, 0.36, 1],
+          ease: [0.16, 1, 0.3, 1],
         }}
       >
         {children}
       </motion.div>
+    </div>
+  );
+}
+
+export interface DirectionalRevealProps {
+  id?: string;
+  children: React.ReactNode;
+  direction?: "up" | "left" | "right";
+  delay?: number;
+  duration?: number;
+  className?: string;
+}
+
+export function DirectionalReveal({
+  id,
+  children,
+  direction = "up",
+  delay = 0,
+  duration = 0.55,
+  className,
+}: DirectionalRevealProps) {
+  const prefersReducedMotion = useReducedMotion();
+  if (prefersReducedMotion) {
+    return (
+      <div id={id} className={className}>
+        {children}
+      </div>
+    );
+  }
+
+  const initialOffset =
+    direction === "left"
+      ? { x: -28, y: 0 }
+      : direction === "right"
+        ? { x: 28, y: 0 }
+        : { x: 0, y: 22 };
+
+  return (
+    <motion.div
+      id={id}
+      initial={{ opacity: 0, ...initialOffset }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{
+        duration,
+        delay,
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export interface HorizontalDriftProps {
+  children: React.ReactNode;
+  fromX?: number;
+  toX?: number;
+  className?: string;
+}
+
+export function HorizontalDrift({
+  children,
+  fromX = -24,
+  toX = 24,
+  className,
+}: HorizontalDriftProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const x = useTransform(scrollYProgress, [0, 1], [fromX, toX]);
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <div ref={ref} className={cn("overflow-hidden", className)}>
+      <motion.div style={{ x }} className="will-change-transform">
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+export interface VelocityMarqueeProps {
+  items: string[];
+  className?: string;
+  durationSec?: number;
+}
+
+export function VelocityMarquee({
+  items,
+  className,
+  durationSec = 28,
+}: VelocityMarqueeProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const track = [...items, ...items];
+
+  return (
+    <div
+      className={cn(
+        "relative w-full overflow-hidden border-y border-white/[0.08] bg-black py-4 select-none",
+        className
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-black to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-black to-transparent"
+      />
+
+      <motion.div
+        className="flex w-max items-center gap-8 will-change-transform"
+        animate={prefersReducedMotion ? undefined : { x: ["0%", "-50%"] }}
+        transition={
+          prefersReducedMotion
+            ? undefined
+            : {
+                repeat: Infinity,
+                repeatType: "loop",
+                duration: durationSec,
+                ease: "linear",
+              }
+        }
+      >
+        {track.map((item, idx) => (
+          <div key={`${item}-${idx}`} className="flex items-center gap-8">
+            <span className="mono text-xs uppercase tracking-[0.2em] text-zinc-300 whitespace-nowrap">
+              {item}
+            </span>
+            <span className="h-1 w-1 rounded-full bg-white/30" />
+          </div>
+        ))}
+      </motion.div>
+    </div>
+  );
+}
+
+export interface ParallaxImageProps {
+  src: string;
+  alt: string;
+  className?: string;
+  imgClassName?: string;
+  priority?: boolean;
+}
+
+export function ParallaxImage({
+  src,
+  alt,
+  className,
+  imgClassName,
+  priority = false,
+}: ParallaxImageProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"]);
+
+  return (
+    <div
+      ref={containerRef}
+      className={cn(
+        "relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#060607]",
+        className
+      )}
+    >
+      <motion.img
+        src={src}
+        alt={alt}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        style={prefersReducedMotion ? undefined : { y, scale: 1.07 }}
+        className={cn(
+          "h-full w-full object-cover will-change-transform",
+          imgClassName
+        )}
+      />
     </div>
   );
 }
@@ -327,7 +463,7 @@ export interface ScrollProgressRailProps {
 export function ScrollProgressRail({ className }: ScrollProgressRailProps) {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 240,
+    stiffness: 220,
     damping: 32,
     restDelta: 0.001,
   });
@@ -337,7 +473,7 @@ export function ScrollProgressRail({ className }: ScrollProgressRailProps) {
       aria-hidden="true"
       style={{ scaleX }}
       className={cn(
-        "fixed top-0 left-0 right-0 z-[60] h-[2px] origin-left pointer-events-none bg-gradient-to-r from-amber-600 via-amber-400 to-[#f3efe6]",
+        "fixed top-0 left-0 right-0 z-[60] h-[1.5px] origin-left pointer-events-none bg-white",
         className
       )}
     />
@@ -366,15 +502,15 @@ export function SectionIndex({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-white/[0.08] pb-6",
+        "flex flex-col gap-5 md:flex-row md:items-end md:justify-between border-b border-white/[0.09] pb-7",
         className
       )}
     >
-      <div className="space-y-2.5 max-w-2xl">
-        <div className="mono text-[11px] uppercase tracking-[0.22em] text-amber-400/90">
+      <DirectionalReveal direction="left" className="space-y-2.5 max-w-2xl">
+        <div className="mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
           {formattedTag}
         </div>
-        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-[#f3efe6]">
+        <h2 className="text-3xl md:text-5xl font-semibold tracking-[-0.025em] text-white">
           {title}
         </h2>
         {subtitle && (
@@ -382,8 +518,12 @@ export function SectionIndex({
             {subtitle}
           </p>
         )}
-      </div>
-      {rightSlot && <div className="shrink-0">{rightSlot}</div>}
+      </DirectionalReveal>
+      {rightSlot && (
+        <DirectionalReveal direction="right" className="shrink-0">
+          {rightSlot}
+        </DirectionalReveal>
+      )}
     </div>
   );
 }

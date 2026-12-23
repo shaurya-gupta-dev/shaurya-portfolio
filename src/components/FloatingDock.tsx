@@ -173,16 +173,16 @@ export const FloatingDock = ({ onOpenCommand, onOpenContact }: FloatingDockProps
 
   return (
     <>
-      {/* Top Minimal Header Bar (solid translucent on mobile, blur only on desktop) */}
+      {/* Top Minimal Header Bar */}
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-200 ${
           isScrolled
-            ? "bg-[#0a0b10]/95 md:bg-[#070709]/80 md:backdrop-blur-md border-b border-white/[0.08] py-3"
-            : "bg-gradient-to-b from-[#070709]/85 via-[#070709]/40 to-transparent py-4 sm:py-5"
+            ? "bg-black/95 md:bg-black/80 md:backdrop-blur-md border-b border-white/[0.09] py-3"
+            : "bg-gradient-to-b from-black/85 via-black/40 to-transparent py-4 sm:py-5"
         }`}
       >
         <div className="container-custom flex items-center justify-between gap-3">
-          {/* Left: Brand & Static Availability */}
+          {/* Left: Brand & Availability */}
           <div className="flex items-center gap-3 min-w-0">
             <Link
               to="/"
@@ -191,44 +191,44 @@ export const FloatingDock = ({ onOpenCommand, onOpenContact }: FloatingDockProps
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }
               }}
-              className="group flex items-center gap-2 text-sm font-medium tracking-tight text-foreground hover:text-primary transition-colors truncate"
+              className="group flex items-center gap-2 text-sm font-medium tracking-tight text-white hover:text-zinc-300 transition-colors truncate"
             >
-              <span className="mono font-semibold text-primary">{profile.brandMark}</span>
+              <span className="mono font-semibold text-white">{profile.brandMark}</span>
               <span className="text-white/25 select-none">·</span>
-              <span className="truncate text-[#f3efe6]/90 group-hover:text-[#f3efe6] transition-colors">
+              <span className="truncate text-zinc-200 group-hover:text-white transition-colors">
                 {profile.handle}
               </span>
             </Link>
 
             <span
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 mono text-[11px] text-[#f3efe6]/75"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.03] px-2.5 py-0.5 mono text-[11px] text-zinc-300"
               title="Current availability"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+              <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
               <span>{profile.availability}</span>
             </span>
           </div>
 
-          {/* Right: Command Trigger + Hire/Contact CTA */}
+          {/* Right: Command Trigger + Contact CTA */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onOpenCommand}
               aria-label="Open command palette (Command+K)"
-              className="group inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.03] hover:bg-white/[0.07] hover:border-primary/40 px-3 py-1.5 text-xs text-[#f3efe6]/80 hover:text-[#f3efe6] transition-all"
+              className="group inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.03] hover:bg-white/[0.07] hover:border-white/30 px-3 py-1.5 text-xs text-zinc-300 hover:text-white transition-all"
             >
-              <Search className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
+              <Search className="h-3.5 w-3.5 text-zinc-400 group-hover:text-white transition-colors" />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="mono rounded border border-white/[0.1] bg-[#070709]/80 px-1.5 py-0.5 text-[10px] leading-none text-muted-foreground group-hover:text-primary group-hover:border-primary/30 transition-colors">
+              <kbd className="mono rounded border border-white/[0.12] bg-black px-1.5 py-0.5 text-[10px] leading-none text-zinc-400 group-hover:text-white transition-colors">
                 ⌘K
               </kbd>
             </button>
 
             <MagneticButton
               onClick={() => onOpenContact()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-primary hover:bg-accent text-primary-foreground px-3.5 py-1.5 text-xs font-semibold tracking-tight transition-colors shadow-[0_0_24px_-6px_rgba(245,158,11,0.55)]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-zinc-200 text-black px-3.5 py-1.5 text-xs font-semibold tracking-tight transition-colors"
             >
-              <span>Hire / Contact</span>
+              <span>Get in Touch</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </MagneticButton>
           </div>
@@ -240,7 +240,7 @@ export const FloatingDock = ({ onOpenCommand, onOpenContact }: FloatingDockProps
         aria-label="Primary dock navigation"
         className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-1.25rem)]"
       >
-        <div className="glass-surface rounded-full p-1.5 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.92)] border border-white/[0.1] flex items-center gap-0.5 sm:gap-1">
+        <div className="glass-surface rounded-full p-1.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.95)] border border-white/[0.12] flex items-center gap-0.5 sm:gap-1">
           {dockItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeSection === item.id;
@@ -255,17 +255,17 @@ export const FloatingDock = ({ onOpenCommand, onOpenContact }: FloatingDockProps
                 aria-current={isActive ? "page" : undefined}
                 className={`relative flex items-center gap-1.5 rounded-full px-2.5 sm:px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap select-none ${
                   isActive
-                    ? "text-[#070709]"
+                    ? "text-black"
                     : isContact
-                      ? "text-primary hover:text-accent hover:bg-primary/10"
-                      : "text-[#f3efe6]/70 hover:text-[#f3efe6] hover:bg-white/[0.04]"
+                      ? "text-white hover:bg-white/[0.08]"
+                      : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="dock-pill"
                     transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-primary shadow-[0_4px_20px_-4px_rgba(245,158,11,0.55)]"
+                    className="absolute inset-0 rounded-full bg-white"
                   />
                 )}
                 <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" />

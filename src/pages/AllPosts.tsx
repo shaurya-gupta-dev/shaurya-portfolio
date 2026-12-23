@@ -36,28 +36,26 @@ const AllPosts = ({ onOpenContact }: AllPostsProps) => {
   }, [activeCategory]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
+    <div className="min-h-screen bg-black text-foreground flex flex-col">
       <main className="flex-1 pt-28 md:pt-32 pb-24">
         <div className="container-custom">
-          {/* Breadcrumb */}
           <div className="mb-8 flex items-center justify-between gap-4">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 mono text-xs text-muted-foreground hover:text-primary transition-colors"
+              className="inline-flex items-center gap-2 mono text-xs text-zinc-400 hover:text-white transition-colors"
             >
               <ArrowLeft size={14} />
               Back home
             </Link>
-            <span className="mono text-xs text-muted-foreground">
+            <span className="mono text-xs text-zinc-400">
               {filteredPosts.length} / {posts.length} essays
             </span>
           </div>
 
-          {/* Page Header */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="mb-10"
           >
             <SectionIndex
@@ -67,11 +65,10 @@ const AllPosts = ({ onOpenContact }: AllPostsProps) => {
             />
           </motion.div>
 
-          {/* Category Filter Tabs */}
           <div
             role="tablist"
             aria-label="Filter posts by category"
-            className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-xl lab-surface mb-10"
+            className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-full border border-white/10 bg-[#060607] mb-10"
           >
             {categories.map((cat) => {
               const isActive = activeCategory === cat;
@@ -82,25 +79,23 @@ const AllPosts = ({ onOpenContact }: AllPostsProps) => {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveCategory(cat)}
-                  className={`relative px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 ${
-                    isActive
-                      ? "text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
+                  className={`relative px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 ${
+                    isActive ? "text-black" : "text-zinc-400 hover:text-white"
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="blog-cat"
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 rounded-lg bg-primary shadow-[0_0_24px_rgba(245,158,11,0.28)]"
+                      className="absolute inset-0 rounded-full bg-white"
                     />
                   )}
                   <span className="relative z-10">{cat}</span>
                   <span
-                    className={`relative z-10 mono text-[11px] px-1.5 py-0.5 rounded ${
+                    className={`relative z-10 mono text-[11px] px-1.5 py-0.5 rounded-full ${
                       isActive
-                        ? "bg-black/20 text-primary-foreground"
-                        : "bg-white/[0.06] text-muted-foreground"
+                        ? "bg-black/10 text-black"
+                        : "bg-white/[0.06] text-zinc-400"
                     }`}
                   >
                     {categoryCounts[cat] ?? 0}
@@ -110,8 +105,7 @@ const AllPosts = ({ onOpenContact }: AllPostsProps) => {
             })}
           </div>
 
-          {/* Editorial Posts List */}
-          <motion.div layout className="max-w-4xl border-t border-white/[0.08]">
+          <motion.div layout className="max-w-4xl border-t border-white/[0.09]">
             <AnimatePresence mode="popLayout">
               {filteredPosts.map((post, index) => (
                 <motion.div
@@ -129,28 +123,28 @@ const AllPosts = ({ onOpenContact }: AllPostsProps) => {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-3 mb-2.5">
-                          <span className="mono text-[11px] px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30">
+                          <span className="mono text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.08] text-white border border-white/15">
                             {post.category}
                           </span>
-                          <span className="mono text-xs text-muted-foreground">
+                          <span className="mono text-xs text-zinc-400">
                             {post.date}
                           </span>
-                          <span className="mono text-xs text-muted-foreground/50">·</span>
-                          <span className="inline-flex items-center gap-1 mono text-xs text-muted-foreground">
-                            <Clock size={12} className="text-primary/80" />
+                          <span className="mono text-xs text-zinc-600">·</span>
+                          <span className="inline-flex items-center gap-1 mono text-xs text-zinc-400">
+                            <Clock size={12} />
                             {post.readTime} read
                           </span>
                         </div>
 
-                        <h2 className="text-xl sm:text-2xl font-semibold mb-2 text-foreground group-hover:text-primary transition-colors">
+                        <h2 className="text-xl sm:text-2xl font-semibold mb-2 text-white group-hover:text-zinc-300 transition-colors">
                           {post.title}
                         </h2>
-                        <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
+                        <p className="text-zinc-400 text-sm sm:text-base leading-relaxed">
                           {post.excerpt}
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-2 mono text-xs text-muted-foreground group-hover:text-primary transition-colors shrink-0">
+                      <div className="flex items-center gap-2 mono text-xs text-zinc-400 group-hover:text-white transition-colors shrink-0">
                         <span className="hidden sm:inline">Read</span>
                         <ArrowUpRight
                           size={18}

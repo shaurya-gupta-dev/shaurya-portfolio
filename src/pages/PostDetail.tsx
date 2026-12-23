@@ -95,7 +95,7 @@ const renderInline = (text: string): ReactNode[] => {
           href={href}
           target={isExternal ? "_blank" : undefined}
           rel={isExternal ? "noopener noreferrer" : undefined}
-          className="text-primary underline underline-offset-4 hover:text-amber-300 transition-colors"
+          className="text-white underline underline-offset-4 hover:text-zinc-300 transition-colors"
         >
           {label}
         </a>
@@ -309,59 +309,55 @@ const PostDetail = ({ onOpenContact }: PostDetailProps) => {
   const nextPost = posts[(currentIndex + 1) % posts.length];
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {/* Article Reading Progress Top Bar */}
+    <div className="min-h-screen bg-black text-foreground flex flex-col">
       <motion.div
         style={{ scaleX }}
         aria-hidden="true"
-        className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-amber-500 via-primary to-amber-300 origin-left z-[60] pointer-events-none shadow-[0_0_12px_rgba(245,158,11,0.5)]"
+        className="fixed top-0 left-0 right-0 h-[2px] bg-white origin-left z-[60] pointer-events-none"
       />
 
       <main className="flex-1 pt-28 md:pt-32 pb-24">
         <article ref={articleRef} className="container-custom">
-          {/* Breadcrumb */}
           <div className="max-w-3xl mb-8 flex flex-wrap items-center justify-between gap-4">
             <Link
               to="/blog"
-              className="inline-flex items-center gap-2 mono text-xs text-muted-foreground hover:text-primary transition-colors"
+              className="inline-flex items-center gap-2 mono text-xs text-zinc-400 hover:text-white transition-colors"
             >
               <ArrowLeft size={14} />
               All writing
             </Link>
-            <span className="mono text-xs text-muted-foreground">~/blog/{post.slug}</span>
+            <span className="mono text-xs text-zinc-500">~/blog/{post.slug}</span>
           </div>
 
-          {/* Post Header */}
           <motion.header
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-3xl mb-12 pb-10 border-b border-white/[0.08]"
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-3xl mb-12 pb-10 border-b border-white/[0.09]"
           >
             <div className="flex flex-wrap items-center gap-3 mb-6">
-              <span className="mono text-xs px-2.5 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30">
+              <span className="mono text-xs px-2.5 py-0.5 rounded-full bg-white/[0.08] text-white border border-white/15">
                 {post.category}
               </span>
-              <span className="inline-flex items-center gap-1.5 mono text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 mono text-xs text-zinc-400">
                 <Calendar size={12} />
                 {post.date}
               </span>
-              <span className="mono text-xs text-muted-foreground/50">·</span>
-              <span className="inline-flex items-center gap-1.5 mono text-xs text-muted-foreground">
-                <Clock size={12} className="text-primary/80" />
+              <span className="mono text-xs text-zinc-600">·</span>
+              <span className="inline-flex items-center gap-1.5 mono text-xs text-zinc-400">
+                <Clock size={12} />
                 {post.readTime} read
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-5 leading-tight tracking-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-5 leading-tight tracking-tight text-white">
               {post.title}
             </h1>
-            <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
+            <p className="text-lg sm:text-xl text-zinc-400 leading-relaxed">
               {post.excerpt}
             </p>
           </motion.header>
 
-          {/* Post Content */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -371,27 +367,26 @@ const PostDetail = ({ onOpenContact }: PostDetailProps) => {
             {renderContent(post.content)}
           </motion.div>
 
-          {/* Next Post */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.45, delay: 0.2 }}
-            className="max-w-3xl mt-16 pt-10 border-t border-white/[0.08]"
+            className="max-w-3xl mt-16 pt-10 border-t border-white/[0.09]"
           >
             <Link to={`/blog/${nextPost.slug}`} className="group block">
-              <SpotlightCard className="rounded-2xl p-6 hover:border-primary/35 transition-colors">
-                <span className="mono text-[11px] uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 mb-2">
+              <SpotlightCard className="rounded-2xl p-6">
+                <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 flex items-center gap-1.5 mb-2">
                   Next Essay
                   <ArrowRight size={12} />
                 </span>
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-semibold group-hover:text-primary transition-colors mb-1.5">
+                    <h2 className="text-xl sm:text-2xl font-semibold text-white group-hover:text-zinc-300 transition-colors mb-1.5">
                       {nextPost.title}
                     </h2>
-                    <p className="text-sm text-muted-foreground">{nextPost.excerpt}</p>
+                    <p className="text-sm text-zinc-400">{nextPost.excerpt}</p>
                   </div>
-                  <span className="mono text-xs text-primary shrink-0 mt-1">
+                  <span className="mono text-xs text-zinc-300 shrink-0 mt-1">
                     {nextPost.readTime}
                   </span>
                 </div>

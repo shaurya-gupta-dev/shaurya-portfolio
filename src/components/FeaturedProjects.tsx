@@ -1,305 +1,257 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, ExternalLink, Github, Layers } from "lucide-react";
-import { SectionIndex, SpotlightCard } from "@/components/lab/MotionPrimitives";
-import { ProjectPlayground } from "@/components/lab/ProjectPlayground";
-import { getFlagshipProjects, type PlaygroundType, type Project } from "@/data/projects";
-
-const LazyPlayground = ({
-  type,
-  compact,
-}: {
-  type: PlaygroundType;
-  compact?: boolean;
-}) => {
-  const hostRef = useRef<HTMLDivElement | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    const el = hostRef.current;
-    if (!el || mounted) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setMounted(true);
-      return;
-    }
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setMounted(true);
-          obs.disconnect();
-        }
-      },
-      { rootMargin: "260px" }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [mounted]);
-
-  return (
-    <div ref={hostRef} className="min-h-[210px]">
-      {mounted ? (
-        <ProjectPlayground type={type} compact={compact} />
-      ) : (
-        <div className="h-[210px] rounded-xl border border-white/[0.08] bg-white/[0.02] flex items-center justify-center mono text-xs text-muted-foreground">
-          Initializing interactive simulator...
-        </div>
-      )}
-    </div>
-  );
-};
-
-const StatusBadge = ({
-  status,
-  priority,
-}: {
-  status: Project["status"];
-  priority?: string;
-}) => {
-  const isActiveArch = status === "Active Architecture";
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {priority && (
-        <span className="mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-md bg-primary text-primary-foreground font-semibold">
-          {priority}
-        </span>
-      )}
-      <span
-        className={`mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-md border ${
-          isActiveArch
-            ? "bg-amber-500/10 border-amber-400/35 text-amber-300"
-            : "bg-white/[0.04] border-white/[0.1] text-foreground/80"
-        }`}
-      >
-        {status}
-      </span>
-    </div>
-  );
-};
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
+import {
+  DirectionalReveal,
+  HorizontalDrift,
+  SectionIndex,
+} from "@/components/lab/MotionPrimitives";
+import { getFlagshipProjects } from "@/data/projects";
 
 const FeaturedProjects = () => {
   const flagships = getFlagshipProjects();
-  const lead = flagships[0];
-  const secondary = flagships.slice(1, 5);
+  const railRef = useRef<HTMLDivElement | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const scrollToCard = (index: number) => {
+    const clamped = Math.max(0, Math.min(flagships.length - 1, index));
+    setActiveIndex(clamped);
+    const rail = railRef.current;
+    if (!rail) return;
+    const cards = rail.querySelectorAll<HTMLElement>("[data-project-card]");
+    const target = cards[clamped];
+    if (target) {
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "start",
+      });
+    }
+  };
+
+  const handleRailScroll = () => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const cards = Array.from(
+      rail.querySelectorAll<HTMLElement>("[data-project-card]")
+    );
+    if (!cards.length) return;
+    const railLeft = rail.getBoundingClientRect().left;
+    let closestIdx = 0;
+    let closestDist = Infinity;
+    cards.forEach((card, idx) => {
+      const dist = Math.abs(card.getBoundingClientRect().left - railLeft);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = idx;
+      }
+    });
+    setActiveIndex(closestIdx);
+  };
 
   return (
-    <section id="projects" className="section-padding relative scroll-mt-20 cv-auto">
+    <section
+      id="projects"
+      className="section-padding relative scroll-mt-20 overflow-hidden cv-auto"
+    >
       <div className="container-custom">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <SectionIndex
-            index="02"
-            label="FLAGSHIP SYSTEMS"
-            title="Production-minded AI & full-stack builds."
-            subtitle="Interactive previews below run directly in-browser. Open any card for the full architecture graph and engineering breakdown."
-          />
+        <SectionIndex
+          index="01"
+          label="SELECTED WORK"
+          title="Flagship AI & product systems."
+          subtitle="Swipe or step horizontally through key builds. Open any project for the interactive system architecture and case study."
+          rightSlot={
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => scrollToCard(activeIndex - 1)}
+                  disabled={activeIndex === 0}
+                  aria-label="Previous flagship project"
+                  className="h-9 w-9 rounded-full border border-white/15 flex items-center justify-center text-white hover:border-white/40 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                >
+                  <ArrowLeft size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToCard(activeIndex + 1)}
+                  disabled={activeIndex === flagships.length - 1}
+                  aria-label="Next flagship project"
+                  className="h-9 w-9 rounded-full border border-white/15 flex items-center justify-center text-white hover:border-white/40 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                >
+                  <ArrowRight size={15} />
+                </button>
+              </div>
 
-          <Link
-            to="/projects"
-            className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/10 bg-white/[0.02] hover:border-primary/45 hover:text-primary text-sm font-medium transition-colors self-start md:self-auto shrink-0"
+              <Link
+                to="/projects"
+                className="group inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/15 hover:border-white/40 text-xs font-medium text-white transition-colors"
+              >
+                <span>All 12</span>
+                <ArrowUpRight
+                  size={14}
+                  className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </Link>
+            </div>
+          }
+        />
+
+        {/* Subtle Scroll-Linked Horizontal Banner */}
+        <HorizontalDrift fromX={-24} toX={24} className="mt-6 mb-8">
+          <div className="flex items-center justify-between mono text-[11px] uppercase tracking-[0.22em] text-zinc-500">
+            <span>
+              0{activeIndex + 1} / 0{flagships.length} —{" "}
+              {flagships[activeIndex]?.title}
+            </span>
+            <span className="hidden sm:inline">
+              Drag, scroll horizontally, or select index →
+            </span>
+          </div>
+        </HorizontalDrift>
+      </div>
+
+      {/* Horizontal Swipe/Snap Framer Showcase Rail */}
+      <div
+        ref={railRef}
+        onScroll={handleRailScroll}
+        className="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-pl-5 md:scroll-pl-10 px-5 md:px-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))] pb-4 no-scrollbar"
+      >
+        {flagships.map((project, index) => (
+          <DirectionalReveal
+            key={project.id}
+            direction="right"
+            delay={Math.min(index * 0.06, 0.24)}
+            className="snap-start shrink-0 w-[86vw] sm:w-[70vw] md:w-[56vw] lg:w-[540px]"
           >
-            <Layers size={15} className="text-primary" />
-            <span>All 12 Projects</span>
-            <ArrowUpRight
-              size={15}
-              className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </Link>
-        </div>
+            <article
+              data-project-card
+              className="group flex flex-col justify-between h-full rounded-2xl border border-white/[0.1] hover:border-white/25 bg-[#060607] overflow-hidden transition-colors duration-300"
+            >
+              {/* Clean 16:9 Studio Visual */}
+              <Link
+                to={`/projects/${project.slug}`}
+                className="block relative aspect-[16/9] overflow-hidden bg-black border-b border-white/[0.08]"
+              >
+                {project.image && (
+                  <img
+                    src={project.image}
+                    alt={`${project.title} — ${project.subtitle}`}
+                    loading={index < 2 ? "eager" : "lazy"}
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                )}
+                <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
+                  <span className="mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/80 border border-white/15 text-white">
+                    {project.id}
+                  </span>
+                  {project.priority && (
+                    <span className="mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-white text-black font-semibold">
+                      {project.priority}
+                    </span>
+                  )}
+                  {project.status === "Active Architecture" && (
+                    <span className="mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/80 border border-white/20 text-zinc-200">
+                      In Development
+                    </span>
+                  )}
+                </div>
+              </Link>
 
-        {/* Hybrid Bento Spotlight Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Lead Flagship (#1 TruthBuy) - Full Width */}
-          {lead && (
-            <SpotlightCard className="lg:col-span-12 p-6 sm:p-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <div className="lg:col-span-6 flex flex-col justify-between h-full">
-                  <div>
-                    <div className="flex items-center justify-between gap-3 mb-4">
-                      <StatusBadge status={lead.status} priority={lead.priority} />
-                      <span className="mono text-xs text-muted-foreground">
-                        01 / {lead.year}
-                      </span>
-                    </div>
-
-                    <Link to={`/projects/${lead.slug}`} className="group block">
-                      <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors mb-2">
-                        {lead.title}
+              {/* Clean Minimal Card Content */}
+              <div className="p-6 sm:p-7 flex flex-col justify-between flex-1">
+                <div>
+                  <div className="flex items-baseline justify-between gap-3 mb-2">
+                    <Link to={`/projects/${project.slug}`}>
+                      <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-white group-hover:text-zinc-200 transition-colors">
+                        {project.title}
                       </h3>
                     </Link>
-                    <p className="mono text-xs text-amber-300/90 mb-4">
-                      {lead.subtitle}
-                    </p>
-                    <p className="text-sm sm:text-base text-foreground/75 leading-relaxed mb-6">
-                      {lead.description}
-                    </p>
-
-                    {lead.showcases.length > 0 && (
-                      <div className="mb-6">
-                        <div className="mono text-[10px] uppercase tracking-wider text-muted-foreground mb-2">
-                          Demonstrates
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {lead.showcases.map((item) => (
-                            <span
-                              key={item}
-                              className="text-xs px-2.5 py-1 rounded-md bg-white/[0.03] border border-white/[0.07] text-foreground/80"
-                            >
-                              {item}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <div className="flex flex-wrap gap-2 mb-6">
-                      {lead.tech.map((t) => (
-                        <span
-                          key={t}
-                          className="mono text-[11px] px-2.5 py-1 rounded-md bg-primary/10 border border-primary/20 text-amber-200"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-white/[0.08]">
-                      <Link
-                        to={`/projects/${lead.slug}`}
-                        className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-amber-300 transition-colors"
-                      >
-                        <span>Case Study &amp; Architecture</span>
-                        <ArrowUpRight
-                          size={16}
-                          className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        />
-                      </Link>
-
-                      {lead.github && (
-                        <a
-                          href={lead.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs mono text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                          <Github size={14} />
-                          <span>GitHub</span>
-                        </a>
-                      )}
-
-                      {lead.demo && (
-                        <a
-                          href={lead.demo}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs mono text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                          <ExternalLink size={14} />
-                          <span>Live Demo</span>
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-6">
-                  <LazyPlayground
-                    type={lead.playgroundType ?? "truthbuy"}
-                    compact
-                  />
-                </div>
-              </div>
-            </SpotlightCard>
-          )}
-
-          {/* Flagships #2–#5: 2x2 Side-by-Side Bento Cards */}
-          {secondary.map((project, idx) => (
-            <SpotlightCard
-              key={project.id}
-              className="lg:col-span-6 p-6 flex flex-col justify-between gap-6"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-3 mb-4">
-                  <StatusBadge
-                    status={project.status}
-                    priority={project.priority}
-                  />
-                  <span className="mono text-xs text-muted-foreground">
-                    0{idx + 2} / {project.year}
-                  </span>
-                </div>
-
-                <Link to={`/projects/${project.slug}`} className="group block">
-                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors mb-1.5">
-                    {project.title}
-                  </h3>
-                </Link>
-                <p className="mono text-xs text-amber-300/85 mb-3">
-                  {project.subtitle}
-                </p>
-                <p className="text-sm text-foreground/75 leading-relaxed mb-5">
-                  {project.description}
-                </p>
-
-                {project.playgroundType && (
-                  <div className="mb-5">
-                    <LazyPlayground type={project.playgroundType} compact />
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <div className="flex flex-wrap gap-1.5 mb-5">
-                  {project.tech.map((t) => (
-                    <span
-                      key={t}
-                      className="mono text-[11px] px-2 py-0.5 rounded-md bg-white/[0.03] border border-white/[0.08] text-foreground/80"
-                    >
-                      {t}
+                    <span className="mono text-xs text-zinc-500">
+                      {project.year}
                     </span>
-                  ))}
+                  </div>
+
+                  <p className="mono text-xs text-zinc-400 mb-3">
+                    {project.subtitle}
+                  </p>
+                  <p className="text-sm text-zinc-400 leading-relaxed line-clamp-2 mb-5">
+                    {project.description}
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/[0.08]">
-                  <Link
-                    to={`/projects/${project.slug}`}
-                    className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-amber-300 transition-colors"
-                  >
-                    <span>Case Study &amp; Architecture</span>
-                    <ArrowUpRight
-                      size={15}
-                      className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
-                  </Link>
+                <div>
+                  <div className="flex flex-wrap gap-1.5 mb-5">
+                    {project.tech.slice(0, 3).map((t) => (
+                      <span
+                        key={t}
+                        className="mono text-[11px] px-2.5 py-1 rounded-full border border-white/10 text-zinc-300"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-between pt-4 border-t border-white/[0.08]">
+                    <Link
+                      to={`/projects/${project.slug}`}
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-white hover:text-zinc-300 transition-colors"
+                    >
+                      <span>Case Study</span>
+                      <ArrowUpRight
+                        size={15}
+                        className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </Link>
+
                     {project.github && (
                       <a
                         href={project.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs mono text-muted-foreground hover:text-foreground transition-colors"
+                        className="inline-flex items-center gap-1.5 mono text-xs text-zinc-400 hover:text-white transition-colors"
                       >
                         <Github size={14} />
-                        <span>GitHub</span>
-                      </a>
-                    )}
-                    {project.demo && (
-                      <a
-                        href={project.demo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs mono text-muted-foreground hover:text-foreground transition-colors"
-                      >
-                        <ExternalLink size={14} />
-                        <span>Demo</span>
+                        <span>Code</span>
                       </a>
                     )}
                   </div>
                 </div>
               </div>
-            </SpotlightCard>
-          ))}
+            </article>
+          </DirectionalReveal>
+        ))}
+      </div>
+
+      {/* Interactive Framer layoutId Pagination Bar */}
+      <div className="container-custom mt-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {flagships.map((project, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <button
+                key={project.id}
+                type="button"
+                onClick={() => scrollToCard(idx)}
+                className={`relative px-3 py-1.5 rounded-full mono text-[11px] transition-colors ${
+                  isActive
+                    ? "text-black font-medium"
+                    : "text-zinc-500 hover:text-white"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="flagship-dot"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-white"
+                  />
+                )}
+                <span className="relative z-10">{project.title}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

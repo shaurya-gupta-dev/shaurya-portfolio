@@ -1,6 +1,9 @@
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { SectionIndex, SpotlightCard } from "@/components/lab/MotionPrimitives";
+import { motion, useScroll } from "framer-motion";
+import {
+  DirectionalReveal,
+  SectionIndex,
+} from "@/components/lab/MotionPrimitives";
 import { journeyMilestones } from "@/data/profile";
 
 const Journey = () => {
@@ -8,109 +11,79 @@ const Journey = () => {
 
   const { scrollYProgress } = useScroll({
     target: timelineRef,
-    offset: ["start 78%", "end 68%"],
+    offset: ["start 80%", "end 70%"],
   });
-
-  const spineHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
 
   return (
     <section id="journey" className="section-padding relative scroll-mt-20 cv-auto">
       <div className="container-custom">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-28">
               <SectionIndex
                 index="04"
                 label="TRAJECTORY"
-                title="How the systems stack evolved."
-                subtitle="From Python automation scripts in 2021 to semantic retrieval, multi-provider LLM orchestration, and SIH 2026 geospatial platforms."
+                title="Timeline."
+                subtitle="From Python scripts in 2021 to semantic memory, LLM routing, and SIH 2026 GIS architecture."
               />
             </div>
           </div>
 
           <div className="lg:col-span-8">
             <div ref={timelineRef} className="relative pl-8 sm:pl-10">
-              {/* Hairline Base Track */}
               <div
                 aria-hidden="true"
                 className="absolute left-[11px] top-3 bottom-3 w-px bg-white/[0.1]"
               />
 
-              {/* Scroll-Linked Molten Amber Spine */}
+              {/* GPU-composited scaleY scroll spine */}
               <motion.div
                 aria-hidden="true"
-                style={{ height: spineHeight }}
-                className="absolute left-[11px] top-3 w-[2px] -translate-x-[0.5px] rounded-full bg-gradient-to-b from-primary via-amber-400 to-amber-500/40 shadow-[0_0_16px_rgba(245,158,11,0.6)] origin-top"
+                style={{ scaleY: scrollYProgress }}
+                className="absolute left-[11px] top-3 bottom-3 w-px bg-white origin-top will-change-transform"
               />
 
-              <div className="space-y-6">
+              <div className="space-y-10">
                 {journeyMilestones.map((item, idx) => (
-                  <motion.div
+                  <DirectionalReveal
                     key={`${item.year}-${item.title}`}
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-60px" }}
-                    transition={{
-                      duration: 0.45,
-                      delay: idx * 0.06,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
+                    direction={idx % 2 === 0 ? "left" : "right"}
+                    delay={Math.min(idx * 0.05, 0.2)}
                     className="relative"
                   >
-                    {/* Spine Node */}
                     <div
                       aria-hidden="true"
-                      className={`absolute -left-8 sm:-left-10 top-6 w-[23px] h-[23px] rounded-full flex items-center justify-center border ${
-                        item.current
-                          ? "bg-background border-primary shadow-[0_0_14px_rgba(245,158,11,0.55)]"
-                          : "bg-background border-white/20"
+                      className={`absolute -left-8 sm:-left-10 top-1.5 w-[23px] h-[23px] rounded-full flex items-center justify-center border bg-black ${
+                        item.current ? "border-white" : "border-white/20"
                       }`}
                     >
                       <span
-                        className={`w-2 h-2 rounded-full ${
-                          item.current ? "bg-primary" : "bg-white/40"
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          item.current ? "bg-white" : "bg-zinc-500"
                         }`}
                       />
                     </div>
 
-                    <SpotlightCard className="p-5 sm:p-6">
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <span
-                          className={`mono text-xs uppercase tracking-wider px-2.5 py-0.5 rounded-md border ${
-                            item.current
-                              ? "bg-primary/15 border-primary/35 text-primary"
-                              : "bg-white/[0.03] border-white/[0.08] text-muted-foreground"
-                          }`}
-                        >
+                    <div className="pb-8 border-b border-white/[0.08]">
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="mono text-xs uppercase tracking-wider text-zinc-400">
                           {item.year}
                         </span>
                         {item.current && (
-                          <span className="mono text-[10px] uppercase tracking-widest text-amber-300">
-                            Active Focus
+                          <span className="mono text-[10px] uppercase tracking-widest text-white">
+                            Active
                           </span>
                         )}
                       </div>
 
-                      <h3 className="text-lg sm:text-xl font-bold tracking-tight text-foreground mb-1.5">
+                      <h3 className="text-lg sm:text-xl font-medium tracking-tight text-white mb-1.5">
                         {item.title}
                       </h3>
-                      <p className="text-sm text-foreground/75 leading-relaxed">
+                      <p className="text-sm text-zinc-400 leading-relaxed">
                         {item.description}
                       </p>
-                      {item.tags && item.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 mt-4">
-                          {item.tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="mono text-[11px] px-2 py-0.5 rounded-md bg-white/[0.03] border border-white/[0.08] text-foreground/75"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </SpotlightCard>
-                  </motion.div>
+                    </div>
+                  </DirectionalReveal>
                 ))}
               </div>
             </div>

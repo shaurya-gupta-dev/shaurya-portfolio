@@ -142,7 +142,7 @@ function TruthBuySimulator({ compact }: { compact?: boolean }) {
                 className={cn(
                   "mono rounded-md border px-2.5 py-1 text-[11px] transition-colors",
                   active
-                    ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
+                    ? "border-white/50 bg-white/10 text-white"
                     : "border-white/[0.08] bg-white/[0.02] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
                 )}
               >
@@ -163,13 +163,13 @@ function TruthBuySimulator({ compact }: { compact?: boolean }) {
           value={urlInput}
           onChange={(e) => setUrlInput(e.target.value)}
           aria-label="Product URL to analyze"
-          className="mono flex-1 rounded-lg border border-white/[0.09] bg-[#070709] px-3 py-2 text-xs text-[#f3efe6] placeholder:text-zinc-600 focus:border-amber-500/50 focus:outline-none"
+          className="mono flex-1 rounded-lg border border-white/[0.09] bg-black px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-white/50 focus:outline-none"
         />
         <button
           type="button"
           onClick={() => runAnalysis()}
           disabled={running}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-500/45 bg-amber-500/15 px-3.5 py-2 mono text-xs font-medium text-amber-300 hover:bg-amber-500/25 disabled:opacity-60 transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/45 bg-white/10 px-3.5 py-2 mono text-xs font-medium text-white hover:bg-white/20 disabled:opacity-60 transition-colors shrink-0"
         >
           {running ? (
             <>
@@ -196,9 +196,9 @@ function TruthBuySimulator({ compact }: { compact?: boolean }) {
               className={cn(
                 "flex items-center gap-2 rounded-lg border px-2.5 py-2 text-[11px] transition-colors",
                 done
-                  ? "border-amber-500/30 bg-amber-500/[0.07] text-[#f3efe6]"
+                  ? "border-white/30 bg-white/[0.06] text-white"
                   : active
-                    ? "border-amber-400/50 bg-[#12141c] text-amber-300"
+                    ? "border-white/50 bg-zinc-900 text-white"
                     : "border-white/[0.06] bg-[#0a0b0f] text-zinc-500"
               )}
             >
@@ -206,9 +206,9 @@ function TruthBuySimulator({ compact }: { compact?: boolean }) {
                 className={cn(
                   "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border mono text-[9px]",
                   done
-                    ? "border-amber-400 bg-amber-500/20 text-amber-300"
+                    ? "border-white bg-white/15 text-white"
                     : active
-                      ? "border-amber-400 text-amber-300"
+                      ? "border-white text-white"
                       : "border-white/15 text-zinc-500"
                 )}
               >
@@ -233,13 +233,13 @@ function TruthBuySimulator({ compact }: { compact?: boolean }) {
           {step < 3 ? (
             <div className="flex items-center justify-between py-3 mono text-xs text-zinc-400">
               <span>Running {TRUTHBUY_STEPS[step]?.toLowerCase()}...</span>
-              <span className="text-amber-400">{Math.round(((step + 1) / 3) * 100)}%</span>
+              <span className="text-white">{Math.round(((step + 1) / 3) * 100)}%</span>
             </div>
           ) : (
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="mono text-lg font-semibold text-amber-400">
+                  <span className="mono text-lg font-semibold text-white">
                     {activePreset.score}
                     <span className="text-xs text-zinc-500">/100</span>
                   </span>
@@ -247,10 +247,10 @@ function TruthBuySimulator({ compact }: { compact?: boolean }) {
                     className={cn(
                       "mono rounded border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
                       activePreset.verdict === "BUY"
-                        ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
+                        ? "border-white/30 bg-white/[0.08] text-zinc-200"
                         : activePreset.verdict === "WAIT FOR DROP"
-                          ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
-                          : "border-white/20 bg-white/[0.06] text-[#f3efe6]"
+                          ? "border-white/40 bg-white/10 text-white"
+                          : "border-white/20 bg-white/[0.06] text-white"
                     )}
                   >
                     Verdict: {activePreset.verdict}
@@ -262,20 +262,20 @@ function TruthBuySimulator({ compact }: { compact?: boolean }) {
               </div>
 
               {!compact && (
-                <div className="mono text-[11px] text-amber-300/90">
+                <div className="mono text-[11px] text-zinc-200">
                   Price telemetry: {activePreset.priceSignal}
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
                 <div className="rounded border border-white/[0.06] bg-white/[0.02] px-2.5 py-1.5 text-zinc-300">
-                  <span className="mono text-[10px] uppercase tracking-wider text-emerald-400 block mb-0.5">
+                  <span className="mono text-[10px] uppercase tracking-wider text-white block mb-0.5">
                     Verified Signal
                   </span>
                   {activePreset.pros[0]}
                 </div>
                 <div className="rounded border border-white/[0.06] bg-white/[0.02] px-2.5 py-1.5 text-zinc-400">
-                  <span className="mono text-[10px] uppercase tracking-wider text-amber-400 block mb-0.5">
+                  <span className="mono text-[10px] uppercase tracking-wider text-white block mb-0.5">
                     Watch-out
                   </span>
                   {activePreset.caveat}
@@ -403,7 +403,7 @@ function LLMRouterSimulator({ compact }: { compact?: boolean }) {
     <div className="space-y-3.5">
       {/* Priority Selector */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#070709] p-1">
+        <div className="inline-flex rounded-lg border border-white/[0.08] bg-black p-1">
           {ROUTER_POLICIES.map((item) => {
             const active = item.id === priority;
             return (
@@ -413,14 +413,14 @@ function LLMRouterSimulator({ compact }: { compact?: boolean }) {
                 onClick={() => handleDispatch(item.id)}
                 className={cn(
                   "relative rounded-md px-2.5 py-1 mono text-[11px] transition-colors",
-                  active ? "text-[#070709] font-semibold" : "text-zinc-400 hover:text-zinc-200"
+                  active ? "text-black font-semibold" : "text-zinc-400 hover:text-zinc-200"
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId={`llm-router-policy-pill-${instanceId}`}
                     transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                    className="absolute inset-0 rounded-md bg-amber-400"
+                    className="absolute inset-0 rounded-md bg-white"
                   />
                 )}
                 <span className="relative z-10">{item.label}</span>
@@ -435,7 +435,7 @@ function LLMRouterSimulator({ compact }: { compact?: boolean }) {
             setPromptIdx((i) => (i + 1) % SAMPLE_PROMPTS.length);
             handleDispatch();
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 mono text-[11px] font-medium text-amber-300 hover:bg-amber-500/25 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-white/40 bg-white/10 px-3 py-1.5 mono text-[11px] font-medium text-white hover:bg-white/20 transition-colors"
         >
           <Play className="h-3 w-3" />
           Dispatch Prompt
@@ -443,9 +443,9 @@ function LLMRouterSimulator({ compact }: { compact?: boolean }) {
       </div>
 
       {/* Prompt Preview */}
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-[#070709] px-3 py-2">
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-black px-3 py-2">
         <div className="flex items-center gap-2 min-w-0">
-          <Terminal className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+          <Terminal className="h-3.5 w-3.5 text-white shrink-0" />
           <span className="mono text-[11px] text-zinc-300 truncate">
             &quot;{SAMPLE_PROMPTS[promptIdx]}&quot;
           </span>
@@ -464,19 +464,19 @@ function LLMRouterSimulator({ compact }: { compact?: boolean }) {
               className={cn(
                 "rounded-lg border p-2.5 transition-all duration-200",
                 isWinner
-                  ? "border-amber-500/60 bg-amber-500/[0.09] shadow-[0_0_20px_-8px_rgba(245,158,11,0.45)]"
+                  ? "border-white/60 bg-white/[0.08] "
                   : isFallback
                     ? "border-white/[0.12] bg-[#0c0d13]"
                     : "border-white/[0.06] bg-[#08090d] opacity-60"
               )}
             >
               <div className="flex items-center justify-between gap-1">
-                <span className="text-xs font-medium text-[#f3efe6]">{prov.name}</span>
+                <span className="text-xs font-medium text-white">{prov.name}</span>
                 <span
                   className={cn(
                     "mono rounded px-1.5 py-0.5 text-[9px] uppercase tracking-wider",
                     isWinner
-                      ? "bg-amber-400 text-[#070709] font-semibold"
+                      ? "bg-white text-black font-semibold"
                       : isFallback
                         ? "bg-white/[0.06] text-zinc-300"
                         : "text-zinc-500"
@@ -488,7 +488,7 @@ function LLMRouterSimulator({ compact }: { compact?: boolean }) {
               <div className="mt-1 mono text-[10px] text-zinc-400 truncate">{prov.model}</div>
               <div className="mt-2 flex items-center justify-between mono text-[10px] text-zinc-300">
                 <span>{prov.ttftMs}ms</span>
-                <span className="text-amber-300/90">{prov.costPer1k}</span>
+                <span className="text-zinc-200">{prov.costPer1k}</span>
               </div>
             </div>
           );
@@ -496,13 +496,13 @@ function LLMRouterSimulator({ compact }: { compact?: boolean }) {
       </div>
 
       {/* Simulated Route Log */}
-      <div className="rounded-lg border border-white/[0.07] bg-[#070709] px-3 py-2.5 mono text-[11px] leading-relaxed">
+      <div className="rounded-lg border border-white/[0.07] bg-black px-3 py-2.5 mono text-[11px] leading-relaxed">
         <div className="flex items-center justify-between text-zinc-400">
           <span>
-            <span className="text-amber-400">[ROUTE]</span>{" "}
+            <span className="text-white">[ROUTE]</span>{" "}
             {dispatching ? "Evaluating policy..." : `${winner.name} (${winner.model})`}
           </span>
-          <span className="text-emerald-400">
+          <span className="text-white">
             {dispatching ? "..." : `200 OK · ${winner.ttftMs}ms`}
           </span>
         </div>
@@ -615,7 +615,7 @@ function AtlasGisSimulator({ compact }: { compact?: boolean }) {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 mono text-[11px] transition-colors",
                   active
-                    ? "border-amber-500/55 bg-amber-500/15 text-amber-300"
+                    ? "border-white/55 bg-white/10 text-white"
                     : "border-white/[0.08] bg-[#08090d] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
                 )}
               >
@@ -631,7 +631,7 @@ function AtlasGisSimulator({ compact }: { compact?: boolean }) {
       </div>
 
       {/* Topographic Vector Map */}
-      <div className="relative overflow-hidden rounded-lg border border-white/[0.08] bg-[#070709]">
+      <div className="relative overflow-hidden rounded-lg border border-white/[0.08] bg-black">
         <svg
           viewBox="0 0 320 160"
           className={cn("w-full block", compact ? "h-36" : "h-48")}
@@ -721,8 +721,8 @@ function AtlasGisSimulator({ compact }: { compact?: boolean }) {
               marker.layer === "ndma"
                 ? "#34d399"
                 : marker.layer === "bhuvan"
-                  ? "#fbbf24"
-                  : "#f59e0b";
+                  ? "#e4e4e7"
+                  : "#ffffff";
 
             return (
               <g
@@ -755,7 +755,7 @@ function AtlasGisSimulator({ compact }: { compact?: boolean }) {
           })}
         </svg>
 
-        <div className="pointer-events-none absolute top-2 right-2.5 rounded border border-white/[0.08] bg-[#070709]/85 px-2 py-0.5 mono text-[9.5px] text-zinc-400">
+        <div className="pointer-events-none absolute top-2 right-2.5 rounded border border-white/[0.08] bg-black/85 px-2 py-0.5 mono text-[9.5px] text-zinc-400">
           {selectedMarker.coords}
         </div>
       </div>
@@ -765,13 +765,13 @@ function AtlasGisSimulator({ compact }: { compact?: boolean }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {selectedMarker.layer === "ndma" ? (
-              <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+              <MapPin className="h-3.5 w-3.5 text-white" />
             ) : (
-              <ShieldAlert className="h-3.5 w-3.5 text-amber-400" />
+              <ShieldAlert className="h-3.5 w-3.5 text-white" />
             )}
-            <span className="text-xs font-medium text-[#f3efe6]">{selectedMarker.title}</span>
+            <span className="text-xs font-medium text-white">{selectedMarker.title}</span>
           </div>
-          <span className="mono text-[10.5px] text-amber-300">{selectedMarker.status}</span>
+          <span className="mono text-[10.5px] text-white">{selectedMarker.status}</span>
         </div>
         <p className="mt-1 text-xs text-zinc-400 leading-relaxed">
           <span className="mono text-[10px] uppercase text-zinc-500 mr-1.5">
@@ -874,14 +874,14 @@ function SemanticMemorySimulator({ compact }: { compact?: boolean }) {
     <div className="space-y-3">
       {/* Query Bar */}
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-amber-400" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search FAISS vector memory..."
           aria-label="Semantic memory search query"
-          className="mono w-full rounded-lg border border-white/[0.09] bg-[#070709] py-2 pl-9 pr-24 text-xs text-[#f3efe6] placeholder:text-zinc-600 focus:border-amber-500/50 focus:outline-none"
+          className="mono w-full rounded-lg border border-white/[0.09] bg-black py-2 pl-9 pr-24 text-xs text-white placeholder:text-zinc-600 focus:border-white/50 focus:outline-none"
         />
         <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 mono text-[10px] text-zinc-500">
           IndexFlatIP · 384d
@@ -900,7 +900,7 @@ function SemanticMemorySimulator({ compact }: { compact?: boolean }) {
               className={cn(
                 "mono rounded-md border px-2 py-0.5 text-[10.5px] transition-colors",
                 active
-                  ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
+                  ? "border-white/50 bg-white/10 text-white"
                   : "border-white/[0.08] bg-white/[0.02] text-zinc-400 hover:text-zinc-200"
               )}
             >
@@ -923,14 +923,14 @@ function SemanticMemorySimulator({ compact }: { compact?: boolean }) {
               className={cn(
                 "rounded-lg border px-3 py-2.5 transition-colors",
                 isTop
-                  ? "border-amber-500/45 bg-amber-500/[0.07]"
+                  ? "border-white/45 bg-white/[0.06]"
                   : "border-white/[0.07] bg-[#090a0f]"
               )}
             >
               <div className="flex items-center justify-between gap-2 mb-1">
                 <div className="flex items-center gap-2 min-w-0">
                   <Database
-                    className={cn("h-3 w-3 shrink-0", isTop ? "text-amber-400" : "text-zinc-500")}
+                    className={cn("h-3 w-3 shrink-0", isTop ? "text-white" : "text-zinc-500")}
                   />
                   <span className="mono text-[10.5px] text-zinc-400 truncate">
                     {chunk.source}
@@ -939,14 +939,14 @@ function SemanticMemorySimulator({ compact }: { compact?: boolean }) {
                 <div className="flex items-center gap-2 shrink-0">
                   <div className="h-1.5 w-16 overflow-hidden rounded-full bg-white/[0.08]">
                     <div
-                      className="h-full rounded-full bg-amber-400 transition-all duration-300"
+                      className="h-full rounded-full bg-white transition-all duration-300"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
                   <span
                     className={cn(
                       "mono text-[11px] font-medium tabular-nums",
-                      isTop ? "text-amber-300" : "text-zinc-400"
+                      isTop ? "text-white" : "text-zinc-400"
                     )}
                   >
                     {score.toFixed(2)}
@@ -1079,7 +1079,7 @@ function EonAgentSimulator({ compact }: { compact?: boolean }) {
               className={cn(
                 "mono rounded-md border px-2.5 py-1 text-[11px] transition-colors",
                 taskIdx === idx
-                  ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
+                  ? "border-white/50 bg-white/10 text-white"
                   : "border-white/[0.08] bg-white/[0.02] text-zinc-400 hover:text-zinc-200"
               )}
             >
@@ -1089,15 +1089,15 @@ function EonAgentSimulator({ compact }: { compact?: boolean }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="mono rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-300">
+          <span className="mono rounded border border-white/30 bg-white/[0.08] px-2 py-0.5 text-[10px] uppercase tracking-wider text-white">
             Active Architecture
           </span>
           <button
             type="button"
             onClick={() => handleRunCycle()}
-            className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/[0.04] px-2.5 py-1 mono text-[11px] text-[#f3efe6] hover:border-amber-500/40 transition-colors"
+            className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/[0.04] px-2.5 py-1 mono text-[11px] text-white hover:border-white/40 transition-colors"
           >
-            <Activity className="h-3 w-3 text-amber-400" />
+            <Activity className="h-3 w-3 text-white" />
             {autoRunning ? "Running..." : "Run Cycle"}
           </button>
         </div>
@@ -1120,17 +1120,17 @@ function EonAgentSimulator({ compact }: { compact?: boolean }) {
               className={cn(
                 "text-left rounded-lg border p-2.5 transition-all",
                 isCurrent
-                  ? "border-amber-500/65 bg-amber-500/[0.11] text-[#f3efe6]"
+                  ? "border-white/70 bg-white/10 text-white"
                   : isPast
-                    ? "border-amber-500/25 bg-[#0e1017] text-zinc-300"
+                    ? "border-white/25 bg-zinc-950 text-zinc-300"
                     : "border-white/[0.07] bg-[#08090d] text-zinc-500 hover:border-white/15"
               )}
             >
               <div className="flex items-center justify-between mono text-[10px]">
-                <span className={isCurrent ? "text-amber-300" : "text-zinc-500"}>
+                <span className={isCurrent ? "text-white" : "text-zinc-500"}>
                   0{idx + 1}
                 </span>
-                <Bot className={cn("h-3 w-3", isCurrent ? "text-amber-400" : "text-zinc-600")} />
+                <Bot className={cn("h-3 w-3", isCurrent ? "text-white" : "text-zinc-600")} />
               </div>
               <div className="mt-1 text-xs font-medium">{st.stage}</div>
             </button>
@@ -1139,10 +1139,10 @@ function EonAgentSimulator({ compact }: { compact?: boolean }) {
       </div>
 
       {/* State Trace Inspector */}
-      <div className="rounded-lg border border-white/[0.08] bg-[#070709] p-3">
+      <div className="rounded-lg border border-white/[0.08] bg-black p-3">
         <div className="flex items-center justify-between gap-2 mb-1.5">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-[#f3efe6]">
-            <Cpu className="h-3.5 w-3.5 text-amber-400" />
+          <div className="flex items-center gap-1.5 text-xs font-medium text-white">
+            <Cpu className="h-3.5 w-3.5 text-white" />
             <span>
               [{currentStage.stage}] {currentStage.summary}
             </span>
@@ -1151,14 +1151,14 @@ function EonAgentSimulator({ compact }: { compact?: boolean }) {
             <button
               type="button"
               onClick={() => setStageIdx((s) => (s + 1) % task.stages.length)}
-              className="inline-flex items-center gap-1 mono text-[10.5px] text-amber-300 hover:text-amber-200"
+              className="inline-flex items-center gap-1 mono text-[10.5px] text-white hover:text-zinc-200"
             >
               Step
               <ArrowUpRight className="h-3 w-3" />
             </button>
           )}
         </div>
-        <pre className="mono overflow-x-auto text-[10.5px] text-amber-300/85 leading-relaxed">
+        <pre className="mono overflow-x-auto text-[10.5px] text-zinc-300 leading-relaxed">
           {currentStage.payload}
         </pre>
       </div>

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,48 +6,43 @@
 
 @layer base {
   :root {
-    --background: 240 12% 3%;
-    --foreground: 42 28% 93%;
+    --background: 0 0% 0%;
+    --foreground: 0 0% 96%;
 
-    --card: 230 14% 6%;
-    --card-foreground: 42 28% 93%;
+    --card: 0 0% 4.5%;
+    --card-foreground: 0 0% 96%;
 
-    --popover: 230 14% 6%;
-    --popover-foreground: 42 28% 93%;
+    --popover: 0 0% 4.5%;
+    --popover-foreground: 0 0% 96%;
 
-    --primary: 35 96% 54%;
-    --primary-foreground: 240 12% 4%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 0%;
 
-    --secondary: 230 12% 10%;
-    --secondary-foreground: 42 20% 88%;
+    --secondary: 0 0% 9%;
+    --secondary-foreground: 0 0% 92%;
 
-    --muted: 230 10% 13%;
-    --muted-foreground: 228 8% 58%;
+    --muted: 0 0% 11%;
+    --muted-foreground: 0 0% 58%;
 
-    --accent: 38 100% 60%;
-    --accent-foreground: 240 12% 4%;
+    --accent: 0 0% 88%;
+    --accent-foreground: 0 0% 0%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 230 10% 15%;
-    --input: 230 10% 15%;
-    --ring: 35 96% 54%;
+    --border: 0 0% 13%;
+    --input: 0 0% 13%;
+    --ring: 0 0% 90%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
-    /* Elevated Obsidian + Electric Amber surface tokens */
-    --surface-1: 230 14% 5.5%;
-    --surface-2: 230 13% 8.5%;
-    --surface-glass: rgba(12, 13, 18, 0.72);
-    --hairline: rgba(255, 255, 255, 0.08);
-    --hairline-strong: rgba(245, 158, 11, 0.28);
-    --amber-glow: rgba(245, 158, 11, 0.16);
+    --surface-glass: rgba(8, 8, 10, 0.78);
+    --hairline: rgba(255, 255, 255, 0.09);
   }
 
   .dark {
-    --background: 240 12% 3%;
-    --foreground: 42 28% 93%;
+    --background: 0 0% 0%;
+    --foreground: 0 0% 96%;
   }
 }
 
@@ -59,6 +54,7 @@
   html {
     scroll-behavior: smooth;
     color-scheme: dark;
+    background-color: #000000;
   }
 
   body {
@@ -68,8 +64,8 @@
   }
 
   ::selection {
-    background: hsl(35 96% 54% / 0.28);
-    color: hsl(42 28% 96%);
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
   }
 }
 
@@ -84,15 +80,15 @@
   }
 
   .section-padding {
-    @apply py-24 md:py-32;
+    @apply py-24 md:py-36;
   }
 
   .container-custom {
-    @apply max-w-6xl mx-auto px-5 md:px-8;
+    @apply max-w-6xl mx-auto px-5 md:px-10;
   }
 
   .glass-surface {
-    background: rgba(11, 12, 17, 0.94);
+    background: rgba(10, 10, 12, 0.94);
     border: 1px solid var(--hairline);
   }
 
@@ -104,39 +100,40 @@
     }
   }
 
-  .lab-surface {
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.03) 0%,
-      rgba(255, 255, 255, 0.01) 100%
-    );
-    border: 1px solid var(--hairline);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
-      0 14px 36px -22px rgba(0, 0, 0, 0.7);
+  .minimal-card {
+    background: #070708;
+    border: 1px solid rgba(255, 255, 255, 0.09);
   }
 
   .cv-auto {
     content-visibility: auto;
-    contain-intrinsic-size: auto 560px;
+    contain-intrinsic-size: auto 520px;
   }
 }
 
-/* Custom sleek dark scrollbar */
+/* Hide scrollbars cleanly inside horizontal snap carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: hsl(240 12% 3%);
+  background: #000000;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(230 10% 18%);
+  background: #27272a;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(35 96% 54% / 0.55);
+  background: #52525b;
 }

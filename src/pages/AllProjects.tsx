@@ -22,13 +22,13 @@ const TIER_TABS: { id: TierFilter; label: string }[] = [
 const statusBadgeClass = (status: Project["status"]) => {
   switch (status) {
     case "Flagship":
-      return "bg-primary/15 text-primary border-primary/35";
+      return "bg-white text-black border-white font-semibold";
     case "Active Architecture":
-      return "bg-amber-400/10 text-amber-300 border-amber-400/30";
+      return "bg-white/10 text-white border-white/30";
     case "Supporting Build":
-      return "bg-white/[0.04] text-foreground/80 border-white/15";
+      return "bg-white/[0.04] text-zinc-300 border-white/15";
     case "R&D Next":
-      return "bg-transparent text-muted-foreground border-dashed border-white/20";
+      return "bg-transparent text-zinc-400 border-dashed border-white/20";
   }
 };
 
@@ -98,45 +98,41 @@ const AllProjects = ({ onOpenContact }: AllProjectsProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
+    <div className="min-h-screen bg-black text-foreground flex flex-col">
       <main className="flex-1 pt-28 md:pt-32 pb-24">
         <div className="container-custom">
-          {/* Breadcrumb */}
           <div className="mb-8 flex items-center justify-between gap-4">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 mono text-xs text-muted-foreground hover:text-primary transition-colors"
+              className="inline-flex items-center gap-2 mono text-xs text-zinc-400 hover:text-white transition-colors"
             >
               <ArrowLeft size={14} />
               Back home
             </Link>
-            <span className="mono text-xs text-muted-foreground">
+            <span className="mono text-xs text-zinc-400">
               {filteredProjects.length} / {projects.length} systems
             </span>
           </div>
 
-          {/* Page Header */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="mb-12"
           >
             <SectionIndex
               index="ARCHIVE // SYSTEMS"
-              title="Things I've built & designed"
+              title="Selected builds & architecture"
               subtitle="Flagship AI & LLM products, functional full-stack prototypes, and active R&D systems."
             />
           </motion.div>
 
-          {/* Controls Bar: Tier Tabs + Search */}
           <div className="mb-8 space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              {/* Tier Filter Tabs */}
               <div
                 role="tablist"
                 aria-label="Filter projects by tier"
-                className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-xl lab-surface w-fit"
+                className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-full border border-white/10 bg-[#060607] w-fit"
               >
                 {TIER_TABS.map((tab) => {
                   const isActive = activeTier === tab.id;
@@ -147,25 +143,23 @@ const AllProjects = ({ onOpenContact }: AllProjectsProps) => {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setActiveTier(tab.id)}
-                      className={`relative px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 ${
-                        isActive
-                          ? "text-primary-foreground"
-                          : "text-muted-foreground hover:text-foreground"
+                      className={`relative px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 ${
+                        isActive ? "text-black" : "text-zinc-400 hover:text-white"
                       }`}
                     >
                       {isActive && (
                         <motion.span
                           layoutId="project-tier-tab"
                           transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                          className="absolute inset-0 rounded-lg bg-primary shadow-[0_0_24px_rgba(245,158,11,0.28)]"
+                          className="absolute inset-0 rounded-full bg-white"
                         />
                       )}
                       <span className="relative z-10">{tab.label}</span>
                       <span
-                        className={`relative z-10 mono text-[11px] px-1.5 py-0.5 rounded ${
+                        className={`relative z-10 mono text-[11px] px-1.5 py-0.5 rounded-full ${
                           isActive
-                            ? "bg-black/20 text-primary-foreground"
-                            : "bg-white/[0.06] text-muted-foreground"
+                            ? "bg-black/10 text-black"
+                            : "bg-white/[0.06] text-zinc-400"
                         }`}
                       >
                         {tierCounts[tab.id]}
@@ -175,11 +169,10 @@ const AllProjects = ({ onOpenContact }: AllProjectsProps) => {
                 })}
               </div>
 
-              {/* Search Input */}
               <div className="relative w-full lg:w-80">
                 <Search
                   size={15}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none"
                 />
                 <input
                   type="text"
@@ -187,14 +180,14 @@ const AllProjects = ({ onOpenContact }: AllProjectsProps) => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search systems, tech, domains..."
                   aria-label="Search projects"
-                  className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-card/70 border border-white/10 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
+                  className="w-full pl-9 pr-9 py-2.5 rounded-full bg-[#060607] border border-white/12 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/40 transition-colors"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label="Clear search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white transition-colors"
                   >
                     <X size={14} />
                   </button>
@@ -202,21 +195,20 @@ const AllProjects = ({ onOpenContact }: AllProjectsProps) => {
               </div>
             </div>
 
-            {/* Tech Filter Chips */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="mono text-[11px] uppercase tracking-wider text-muted-foreground mr-1">
+              <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 mr-1">
                 Stack:
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedTech(null)}
-                className={`mono text-xs px-2.5 py-1 rounded-md border transition-colors ${
+                className={`mono text-xs px-2.5 py-1 rounded-full border transition-colors ${
                   selectedTech === null
-                    ? "bg-primary/15 text-primary border-primary/40"
-                    : "bg-white/[0.02] text-muted-foreground border-white/10 hover:text-foreground hover:border-white/20"
+                    ? "bg-white text-black border-white font-medium"
+                    : "bg-transparent text-zinc-400 border-white/12 hover:text-white hover:border-white/30"
                 }`}
               >
-                All Tech
+                All
               </button>
               {visibleTechChips.map((tech) => {
                 const active = selectedTech === tech;
@@ -225,10 +217,10 @@ const AllProjects = ({ onOpenContact }: AllProjectsProps) => {
                     key={tech}
                     type="button"
                     onClick={() => setSelectedTech(active ? null : tech)}
-                    className={`mono text-xs px-2.5 py-1 rounded-md border transition-colors ${
+                    className={`mono text-xs px-2.5 py-1 rounded-full border transition-colors ${
                       active
-                        ? "bg-primary/15 text-primary border-primary/40"
-                        : "bg-white/[0.02] text-muted-foreground border-white/10 hover:text-foreground hover:border-white/20"
+                        ? "bg-white text-black border-white font-medium"
+                        : "bg-transparent text-zinc-400 border-white/12 hover:text-white hover:border-white/30"
                     }`}
                   >
                     {tech}
@@ -239,7 +231,7 @@ const AllProjects = ({ onOpenContact }: AllProjectsProps) => {
                 <button
                   type="button"
                   onClick={() => setShowAllTech((prev) => !prev)}
-                  className="mono text-xs px-2.5 py-1 rounded-md text-primary/80 hover:text-primary transition-colors"
+                  className="mono text-xs px-2.5 py-1 text-zinc-300 hover:text-white transition-colors"
                 >
                   {showAllTech ? "Show less" : `+${topTechChips.length - 12} more`}
                 </button>
@@ -248,7 +240,7 @@ const AllProjects = ({ onOpenContact }: AllProjectsProps) => {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mono text-xs text-muted-foreground hover:text-primary underline underline-offset-4 ml-auto transition-colors"
+                  className="mono text-xs text-zinc-400 hover:text-white underline underline-offset-4 ml-auto transition-colors"
                 >
                   Reset filters
                 </button>
@@ -256,24 +248,25 @@ const AllProjects = ({ onOpenContact }: AllProjectsProps) => {
             </div>
           </div>
 
-          {/* Projects Grid */}
           {filteredProjects.length === 0 ? (
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="lab-surface rounded-2xl p-12 text-center"
+              className="minimal-card rounded-2xl p-12 text-center"
             >
-              <p className="mono text-xs uppercase tracking-widest text-primary mb-2">
+              <p className="mono text-xs uppercase tracking-widest text-zinc-400 mb-2">
                 0 MATCHES
               </p>
-              <h2 className="text-xl font-semibold mb-2">No systems match those filters</h2>
-              <p className="text-sm text-muted-foreground mb-6">
+              <h2 className="text-xl font-semibold mb-2 text-white">
+                No systems match those filters
+              </h2>
+              <p className="text-sm text-zinc-400 mb-6">
                 Try clearing the stack chip or broadening your search query.
               </p>
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+                className="px-5 py-2 rounded-full bg-white text-black text-sm font-medium hover:bg-zinc-200 transition-colors"
               >
                 Reset all filters
               </button>
@@ -285,70 +278,79 @@ const AllProjects = ({ onOpenContact }: AllProjectsProps) => {
                   <motion.div
                     key={project.id}
                     layout
-                    initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                     className="h-full"
                   >
                     <Link to={`/projects/${project.slug}`} className="block h-full group">
-                      <SpotlightCard className="h-full rounded-2xl p-6 flex flex-col justify-between transition-colors hover:border-primary/35">
+                      <SpotlightCard className="h-full rounded-2xl overflow-hidden flex flex-col justify-between">
                         <div>
-                          {/* Card Top Meta */}
-                          <div className="flex items-start justify-between gap-3 mb-4">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="mono text-xs text-muted-foreground">
-                                {project.id}
-                              </span>
-                              <span className="mono text-xs text-muted-foreground/60">·</span>
-                              <span className="mono text-xs text-muted-foreground">
-                                {project.year}
-                              </span>
-                              <span
-                                className={`mono text-[11px] px-2 py-0.5 rounded-full border ${statusBadgeClass(
-                                  project.status
-                                )}`}
-                              >
-                                {project.status}
-                              </span>
-                              {project.priority && (
-                                <span className="mono text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 inline-flex items-center gap-1">
-                                  <Sparkles size={10} />
-                                  {project.priority}
+                          {project.image && (
+                            <div className="aspect-[16/9] overflow-hidden border-b border-white/[0.08] bg-black">
+                              <img
+                                src={project.image}
+                                alt={project.title}
+                                loading="lazy"
+                                decoding="async"
+                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                              />
+                            </div>
+                          )}
+
+                          <div className="p-6">
+                            <div className="flex items-start justify-between gap-3 mb-4">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="mono text-xs text-zinc-500">
+                                  {project.id}
                                 </span>
-                              )}
+                                <span className="mono text-xs text-zinc-600">·</span>
+                                <span className="mono text-xs text-zinc-400">
+                                  {project.year}
+                                </span>
+                                <span
+                                  className={`mono text-[11px] px-2.5 py-0.5 rounded-full border ${statusBadgeClass(
+                                    project.status
+                                  )}`}
+                                >
+                                  {project.status}
+                                </span>
+                                {project.priority && (
+                                  <span className="mono text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-white border border-white/20 inline-flex items-center gap-1">
+                                    <Sparkles size={10} />
+                                    {project.priority}
+                                  </span>
+                                )}
+                              </div>
+
+                              <ArrowUpRight
+                                size={18}
+                                className="text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 mt-0.5"
+                              />
                             </div>
 
-                            <ArrowUpRight
-                              size={18}
-                              className="text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 mt-0.5"
-                            />
+                            <h2 className="text-xl font-semibold text-white group-hover:text-zinc-200 transition-colors mb-1">
+                              {project.title}
+                            </h2>
+                            <p className="mono text-xs text-zinc-400 mb-3">
+                              {project.subtitle}
+                            </p>
+                            <p className="text-sm text-zinc-400 leading-relaxed mb-5">
+                              {project.description}
+                            </p>
                           </div>
-
-                          {/* Title & Subtitle */}
-                          <h2 className="text-xl font-semibold text-foreground group-hover:text-primary transition-colors mb-1">
-                            {project.title}
-                          </h2>
-                          <p className="mono text-xs text-muted-foreground mb-3">
-                            {project.subtitle}
-                          </p>
-
-                          {/* Description */}
-                          <p className="text-sm text-muted-foreground leading-relaxed mb-5">
-                            {project.description}
-                          </p>
                         </div>
 
-                        <div className="space-y-4">
-                          {/* Tech Pills */}
+                        <div className="px-6 pb-6 space-y-4">
                           <div className="flex flex-wrap gap-1.5">
                             {project.tech.map((t) => (
                               <span
                                 key={t}
-                                className={`mono text-[11px] px-2 py-1 rounded-md border ${
+                                className={`mono text-[11px] px-2.5 py-1 rounded-full border ${
                                   selectedTech === t
-                                    ? "bg-primary/15 text-primary border-primary/40"
-                                    : "bg-white/[0.03] text-muted-foreground border-white/10"
+                                    ? "bg-white text-black border-white"
+                                    : "bg-transparent text-zinc-300 border-white/10"
                                 }`}
                               >
                                 {t}
@@ -356,17 +358,16 @@ const AllProjects = ({ onOpenContact }: AllProjectsProps) => {
                             ))}
                           </div>
 
-                          {/* Interactive Capability Hints */}
-                          <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-3 mono text-[11px] text-muted-foreground">
+                          <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-3 mono text-[11px] text-zinc-400">
                               {project.playgroundType && (
-                                <span className="inline-flex items-center gap-1 text-primary/90">
+                                <span className="inline-flex items-center gap-1 text-zinc-200">
                                   <Cpu size={12} />
-                                  Live Lab
+                                  Interactive Lab
                                 </span>
                               )}
                               {project.architecture && (
-                                <span className="inline-flex items-center gap-1 text-foreground/80">
+                                <span className="inline-flex items-center gap-1 text-zinc-300">
                                   <Layers size={12} />
                                   Architecture
                                 </span>
@@ -375,7 +376,7 @@ const AllProjects = ({ onOpenContact }: AllProjectsProps) => {
                                 <span>Case Study</span>
                               )}
                             </div>
-                            <span className="mono text-xs text-muted-foreground group-hover:text-primary transition-colors">
+                            <span className="mono text-xs text-zinc-400 group-hover:text-white transition-colors">
                               Open →
                             </span>
                           </div>

@@ -33,8 +33,8 @@ export interface JourneyMilestone {
   year: string;
   title: string;
   description: string;
-  current?: boolean;
   tags?: string[];
+  current?: boolean;
 }
 
 export interface ContactLinks {
@@ -53,161 +53,150 @@ export const profile: Profile = {
   availability: "Open to work",
   location: "India",
   roleTitle: "AI & LLM Engineer · Full-Stack Builder",
-  headline: "Engineering intelligence that actually ships.",
+  headline: "Intelligent systems that ship.",
   subheadline:
-    "Building practical LLM systems, semantic retrieval engines, and full-stack web products — blending Python, Next.js/React, and spatial interactive craft.",
+    "I design and engineer practical LLM applications, semantic vector search engines, and modern web products in Python, React, and Next.js.",
   bioParagraphs: [
-    "I focus on turning language models, vector retrieval, and agent workflows into practical software that holds up outside a notebook — from TruthBuy's AI product research pipeline and multi-provider LLM routers to FAISS-backed semantic memory engines and EON's orchestrated agent architecture.",
-    "Across the stack, I pair Python, Flask, and structured API integrations with React and Next.js interfaces so backend intelligence translates cleanly into fast, legible products.",
-    "Right now I am leading geospatial integration on ATLAS for Smart India Hackathon 2026, sharpening my CS fundamentals in C++ and DSA, and expanding deeper into PyTorch, RAG evaluation, LangGraph, and cloud architecture.",
+    "I build end-to-end AI software where language models, embeddings, and clean product interfaces meet—from product research agents and multi-provider LLM routers to FAISS-backed semantic memory.",
+    "Alongside Python, Flask, React, and Next.js delivery, I lead team engineering such as ATLAS for SIH 2026 while deepening my foundations in RAG systems, LangGraph, PyTorch, and cloud architecture.",
   ],
   quickFacts: [
-    { label: "Specialization", value: "AI & LLM Systems" },
-    { label: "Primary Stack", value: "Python · React · Next.js" },
-    { label: "Status", value: "Open to Work" },
+    { label: "Focus", value: "AI & LLM Engineering" },
+    { label: "Core Stack", value: "Python · Next.js · React" },
+    { label: "Availability", value: "Open to Work" },
   ],
 };
 
 export const practicalEvidence: string[] = [
+  "Python",
+  "Next.js",
+  "React",
+  "Flask",
   "FAISS",
   "Hugging Face",
   "DeepSeek-R1",
   "Whisper",
-  "Text-to-Speech",
-  "Porcupine",
+  "LangGraph",
+  "PyTorch",
 ];
 
 export const skillCategories: SkillCategory[] = [
   {
     id: "ai-llm",
-    label: "AI & LLM Engineering",
+    label: "AI & LLM",
     badge: "Primary Specialization",
     description:
-      "Practical applications built around language models, semantic vector retrieval, speech pipelines, and tool-using agents.",
+      "Practical systems built around hosted & local language models, embeddings, vector retrieval, voice pipelines, and tool-using agents.",
     items: [
       { name: "LLM Application Development", note: "End-to-end AI products" },
       { name: "LLM API Integration", note: "Multi-provider routing" },
-      { name: "Hugging Face", note: "Pretrained model ecosystem" },
-      { name: "Prompt Engineering", note: "Structured instructions" },
-      { name: "Embeddings", note: "Semantic vector representation" },
-      { name: "Vector Search", note: "Similarity retrieval" },
-      { name: "FAISS", note: "High-speed vector index" },
-      { name: "AI Agent Prototyping", note: "Tool-using task loops" },
+      { name: "Hugging Face", note: "Pretrained models & ecosystem" },
+      { name: "Prompt Engineering", note: "Structured reasoning & instructions" },
+      { name: "Embeddings & Vector Search", note: "Semantic similarity retrieval" },
+      { name: "FAISS", note: "Fast local vector indexing" },
+      { name: "AI Agent Prototyping", note: "Tool calling & task orchestration" },
       { name: "Speech AI Integration", note: "Whisper, TTS & Porcupine" },
     ],
   },
   {
     id: "core",
-    label: "Core Engineering",
+    label: "Core Web",
     badge: "Foundation",
     description:
-      "Full-stack web and backend fundamentals powering reliable interfaces and APIs.",
+      "Full-stack web and backend fundamentals powering fast, maintainable interfaces and APIs.",
     items: [
       { name: "Python", note: "Primary programming language" },
-      { name: "JavaScript", note: "Frontend & app logic" },
-      { name: "HTML5 & CSS3", note: "Web fundamentals" },
+      { name: "JavaScript", note: "Frontend & application logic" },
       { name: "React.js", note: "Component UI architecture" },
       { name: "Next.js", note: "Modern web applications" },
       { name: "Flask", note: "Python backend services" },
-      {
-        name: "REST API Development & Integration",
-        note: "Frontend-backend & external APIs",
-      },
+      { name: "HTML5 & CSS3", note: "Semantic web fundamentals" },
+      { name: "REST API Development", note: "Frontend, backend & external services" },
     ],
   },
   {
     id: "supporting",
-    label: "Product & Systems",
+    label: "Systems",
     badge: "Full-Stack Delivery",
     description:
-      "Everything needed to turn isolated AI prototypes into complete, debuggable products.",
+      "Connecting models, databases, auth, and third-party APIs into reliable, debuggable products.",
     items: [
       { name: "Frontend–Backend Integration" },
-      { name: "API Handling" },
-      { name: "Backend Development" },
-      { name: "Database Integration" },
-      { name: "Authentication Fundamentals" },
-      { name: "JWT" },
-      { name: "Third-Party Service Integration" },
+      { name: "Backend & Database Integration" },
+      { name: "API Handling & Third-Party Services" },
+      { name: "Authentication & JWT" },
       { name: "Debugging & Troubleshooting" },
       { name: "Technical Prototyping" },
     ],
   },
   {
     id: "craft",
-    label: "Engineering Craft",
+    label: "Leadership",
     badge: "Execution",
     description:
-      "How problems get decomposed, researched, and shipped in teams.",
+      "How complex builds get researched, scoped, and shipped collaboratively.",
     items: [
       { name: "Technical Problem Solving" },
       { name: "Independent Technical Research" },
-      { name: "Project Development" },
+      { name: "End-to-End Project Development" },
       { name: "Team Leadership" },
       { name: "Collaborative Development" },
     ],
   },
   {
     id: "expanding",
-    label: "Next Frontier",
-    badge: "Deepening & Roadmap",
+    label: "Frontier",
+    badge: "Next & Roadmap",
     description:
-      "Active systems, ML math, orchestration, and infrastructure focus areas.",
+      "Active areas of deep engineering across ML mathematics, multi-agent orchestration, and cloud infrastructure.",
     items: [
       { name: "RAG System Engineering" },
-      { name: "LangGraph" },
-      { name: "Advanced Agentic AI" },
+      { name: "LangGraph & Advanced Agentic AI" },
+      { name: "PyTorch & Machine Learning" },
       { name: "LLM Fine-tuning" },
-      { name: "PyTorch" },
-      { name: "Machine Learning & Deep Learning" },
-      { name: "Docker & Containerization" },
-      { name: "CI/CD" },
+      { name: "Docker & CI/CD" },
       { name: "Cloud Architecture" },
-      { name: "C++ & DSA" },
+      { name: "C++ & Data Structures" },
     ],
   },
 ];
 
 export const journeyMilestones: JourneyMilestone[] = [
   {
-    year: "2026 / Now",
+    year: "Now",
     title: "AI Systems & SIH 2026 (ATLAS)",
     description:
-      "Building TruthBuy, LLM Router & Proxy Dashboard, Semantic Memory Engine (FAISS), EON agent orchestration, and leading geospatial integration on ATLAS for Smart India Hackathon 2026.",
+      "Building TruthBuy, LLM Router & Proxy, FAISS Semantic Memory, EON agent orchestration, and leading geospatial integration on ATLAS.",
+    tags: ["LLMs", "FAISS", "GIS", "Leadership"],
     current: true,
-    tags: ["TruthBuy", "LLM Router", "FAISS", "EON", "ATLAS · SIH 2026"],
   },
   {
     year: "2025",
     title: "CSE & Systems Foundations",
     description:
-      "Formalizing CS fundamentals, C++, data structures, algorithms, and full-stack Python + React/Next.js workflows.",
-    current: false,
-    tags: ["C++ & DSA", "Python", "React & Next.js", "Flask"],
+      "Strengthening C++, data structures, algorithms, and full-stack Python + React/Next.js product architecture.",
+    tags: ["C++", "DSA", "React", "Next.js"],
   },
   {
     year: "2024",
-    title: "APIs, Tools & Practical Builds",
+    title: "APIs, Speech AI & Practical Tools",
     description:
-      "Shipping CLI and web utilities, speech AI prototypes with Whisper, Text-to-Speech, and Porcupine, and writing in public.",
-    current: false,
-    tags: ["REST APIs", "Whisper & TTS", "DeepSeek-R1", "Writing"],
+      "Shipped Whisper/TTS voice prototypes, Hugging Face model pipelines, and developer utilities while writing in public.",
+    tags: ["Python", "Flask", "Whisper"],
   },
   {
-    year: "2022–2023",
-    title: "Web Foundations & First Projects",
+    year: "2022–23",
+    title: "Web Foundations & First Builds",
     description:
-      "HTML5, CSS3, JavaScript, interactive web tools, and learning that shipping beats perfecting.",
-    current: false,
-    tags: ["HTML5 & CSS3", "JavaScript", "Web Craft"],
+      "Learned HTML5, CSS3, JavaScript, and shipped early interactive web apps.",
+    tags: ["JavaScript", "HTML5", "CSS3"],
   },
   {
     year: "2021",
-    title: "Started Coding with Python",
+    title: "Started with Python",
     description:
-      "Automation scripts and building the programming foundation.",
-    current: false,
-    tags: ["Python", "Automation", "Problem Solving"],
+      "Wrote automation scripts and built the core programming foundation.",
+    tags: ["Python", "Automation"],
   },
 ];
 

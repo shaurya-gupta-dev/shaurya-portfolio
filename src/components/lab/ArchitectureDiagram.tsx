@@ -34,26 +34,26 @@ const LAYER_META: Record<
   input: {
     label: "Input",
     tagClass: "text-zinc-300 border-white/15 bg-white/[0.04]",
-    accentBorder: "border-zinc-400/40",
-    glowClass: "text-zinc-200",
+    accentBorder: "border-white/30",
+    glowClass: "text-white",
   },
   core: {
     label: "Core",
-    tagClass: "text-amber-300 border-amber-500/35 bg-amber-500/10",
-    accentBorder: "border-amber-500/50",
-    glowClass: "text-amber-300",
+    tagClass: "text-black border-white bg-white font-semibold",
+    accentBorder: "border-white/60",
+    glowClass: "text-white",
   },
   data: {
     label: "Data",
-    tagClass: "text-[#f3efe6] border-amber-400/25 bg-[#f3efe6]/[0.05]",
-    accentBorder: "border-amber-400/40",
-    glowClass: "text-[#f3efe6]",
+    tagClass: "text-white border-white/30 bg-white/[0.08]",
+    accentBorder: "border-white/40",
+    glowClass: "text-white",
   },
   output: {
     label: "Output",
-    tagClass: "text-emerald-300 border-emerald-500/30 bg-emerald-500/10",
-    accentBorder: "border-emerald-500/40",
-    glowClass: "text-emerald-300",
+    tagClass: "text-zinc-200 border-white/25 bg-white/[0.05]",
+    accentBorder: "border-white/45",
+    glowClass: "text-zinc-100",
   },
 };
 
@@ -237,21 +237,21 @@ export function ArchitectureDiagram({
   return (
     <div
       className={cn(
-        "rounded-xl lab-surface bg-[#08090d]/95 overflow-hidden",
+        "rounded-2xl minimal-card bg-[#060607] overflow-hidden",
         compact ? "p-4" : "p-5 md:p-6"
       )}
     >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3.5 mb-5">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-amber-500/25 bg-amber-500/10 text-amber-400">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-white">
             <Layers className="h-3.5 w-3.5" />
           </span>
           <div>
             <div className="mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">
               Pipeline Topology
             </div>
-            <h3 className="text-sm md:text-base font-medium text-[#f3efe6]">{title}</h3>
+            <h3 className="text-sm md:text-base font-medium text-white">{title}</h3>
           </div>
         </div>
 
@@ -263,7 +263,7 @@ export function ArchitectureDiagram({
             <button
               type="button"
               onClick={() => setSelectedId(null)}
-              className="mono rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-300 hover:bg-amber-500/20 transition-colors"
+              className="mono rounded-md border border-white/25 bg-white/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-white hover:bg-white/20 transition-colors"
             >
               Reset
             </button>
@@ -292,10 +292,10 @@ export function ArchitectureDiagram({
                 markerHeight="5"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="rgba(255,255,255,0.28)" />
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="rgba(255,255,255,0.3)" />
               </marker>
               <marker
-                id="arch-arrow-amber"
+                id="arch-arrow-active"
                 viewBox="0 0 10 10"
                 refX="8"
                 refY="5"
@@ -303,7 +303,7 @@ export function ArchitectureDiagram({
                 markerHeight="5.5"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f59e0b" />
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#ffffff" />
               </marker>
             </defs>
 
@@ -314,29 +314,27 @@ export function ArchitectureDiagram({
 
               return (
                 <g key={edge.key}>
-                  {/* Base structural connector */}
                   <path
                     d={edge.path}
                     fill="none"
                     stroke={
                       isHighlighted
-                        ? "rgba(245, 158, 11, 0.5)"
+                        ? "rgba(255, 255, 255, 0.7)"
                         : isDimmed
                           ? "rgba(255, 255, 255, 0.05)"
-                          : "rgba(255, 255, 255, 0.14)"
+                          : "rgba(255, 255, 255, 0.16)"
                     }
                     strokeWidth={isHighlighted ? 2 : 1.35}
                     markerEnd={
-                      isHighlighted ? "url(#arch-arrow-amber)" : "url(#arch-arrow-muted)"
+                      isHighlighted ? "url(#arch-arrow-active)" : "url(#arch-arrow-muted)"
                     }
                   />
 
-                  {/* Animated data flow dashes */}
                   {!prefersReducedMotion && !isDimmed && (
                     <motion.path
                       d={edge.path}
                       fill="none"
-                      stroke={isHighlighted ? "#fbbf24" : "rgba(245, 158, 11, 0.45)"}
+                      stroke={isHighlighted ? "#ffffff" : "rgba(255, 255, 255, 0.45)"}
                       strokeWidth={isHighlighted ? 2 : 1.25}
                       strokeDasharray="5 9"
                       strokeLinecap="round"
@@ -373,10 +371,10 @@ export function ArchitectureDiagram({
                 className={cn(
                   "pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded border px-1.5 py-0.5 mono text-[9.5px] tracking-wide transition-all duration-200 whitespace-nowrap",
                   isHighlighted
-                    ? "border-amber-500/45 bg-[#0c0d12] text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.2)]"
+                    ? "border-white/50 bg-black text-white"
                     : isDimmed
-                      ? "border-white/[0.04] bg-[#090a0e]/85 text-zinc-600 opacity-50"
-                      : "border-white/[0.08] bg-[#0a0b10]/95 text-zinc-400"
+                      ? "border-white/[0.04] bg-black/85 text-zinc-600 opacity-50"
+                      : "border-white/[0.1] bg-black/95 text-zinc-400"
                 )}
               >
                 {edge.label}
@@ -433,15 +431,15 @@ export function ArchitectureDiagram({
                           setSelectedId((prev) => (prev === node.id ? null : node.id))
                         }
                         className={cn(
-                          "group/node relative w-full text-left rounded-lg border transition-all duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400",
+                          "group/node relative w-full text-left rounded-lg border transition-all duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-white",
                           compact ? "p-3" : "p-3.5",
                           isActive
-                            ? "border-amber-500/70 bg-[#12141c] shadow-[0_0_24px_-6px_rgba(245,158,11,0.35)]"
+                            ? "border-white bg-zinc-900"
                             : isConnected
-                              ? "border-amber-500/35 bg-[#0e1017]"
+                              ? "border-white/40 bg-zinc-950"
                               : isDimmed
-                                ? "border-white/[0.05] bg-[#0a0b0f]/60 opacity-45"
-                                : "border-white/[0.08] bg-[#0c0d13] hover:border-amber-500/40 hover:bg-[#101219]"
+                                ? "border-white/[0.05] bg-black/60 opacity-45"
+                                : "border-white/[0.1] bg-[#0a0a0c] hover:border-white/40 hover:bg-zinc-950"
                         )}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -450,7 +448,7 @@ export function ArchitectureDiagram({
                               className={cn(
                                 "font-medium tracking-tight leading-snug",
                                 compact ? "text-xs" : "text-sm",
-                                isActive ? "text-amber-300" : "text-[#f3efe6]"
+                                isActive ? "text-white" : "text-zinc-100"
                               )}
                             >
                               {node.label}
@@ -466,10 +464,10 @@ export function ArchitectureDiagram({
                             className={cn(
                               "mt-1 h-1.5 w-1.5 shrink-0 rounded-full transition-colors",
                               isActive
-                                ? "bg-amber-400"
+                                ? "bg-white"
                                 : isConnected
-                                  ? "bg-amber-500/70"
-                                  : "bg-zinc-600 group-hover/node:bg-amber-400/70"
+                                  ? "bg-zinc-300"
+                                  : "bg-zinc-600 group-hover/node:bg-white"
                             )}
                           />
                         </div>
@@ -496,7 +494,7 @@ export function ArchitectureDiagram({
               >
                 {LAYER_META[activeNode.layer].label}
               </span>
-              <span className="font-medium text-[#f3efe6]">{activeNode.label}</span>
+              <span className="font-medium text-white">{activeNode.label}</span>
               {activeNode.sublabel && (
                 <span className="text-zinc-400">— {activeNode.sublabel}</span>
               )}
@@ -511,10 +509,10 @@ export function ArchitectureDiagram({
                     : "Source"}
                 </span>
               </span>
-              <ArrowRight className="h-3 w-3 text-amber-400/70 hidden sm:inline" />
+              <ArrowRight className="h-3 w-3 text-white/70 hidden sm:inline" />
               <span>
                 Out:{" "}
-                <span className="text-amber-300">
+                <span className="text-white">
                   {activeDownstream.length > 0
                     ? activeDownstream.map((d) => d.node.label).join(", ")
                     : "Sink"}
@@ -525,9 +523,9 @@ export function ArchitectureDiagram({
         ) : (
           <div className="flex items-center justify-between w-full text-xs text-zinc-400">
             <span className="mono text-[11px]">
-              Hover or click any node to inspect upstream &amp; downstream data flow.
+              Hover or tap any node to inspect upstream &amp; downstream data flow.
             </span>
-            <span className="hidden sm:inline mono text-[10px] uppercase tracking-widest text-amber-400/80">
+            <span className="hidden sm:inline mono text-[10px] uppercase tracking-widest text-zinc-300">
               Interactive Graph
             </span>
           </div>

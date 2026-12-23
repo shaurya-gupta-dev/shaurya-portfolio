@@ -37,13 +37,13 @@ const formatTier = (tier: Project["tier"]) => {
 const statusBadgeClass = (status: Project["status"]) => {
   switch (status) {
     case "Flagship":
-      return "bg-primary/15 text-primary border-primary/35";
+      return "bg-white text-black border-white font-semibold";
     case "Active Architecture":
-      return "bg-amber-400/10 text-amber-300 border-amber-400/30";
+      return "bg-white/10 text-white border-white/30";
     case "Supporting Build":
-      return "bg-white/[0.04] text-foreground/80 border-white/15";
+      return "bg-white/[0.04] text-zinc-300 border-white/15";
     case "R&D Next":
-      return "bg-transparent text-muted-foreground border-dashed border-white/20";
+      return "bg-transparent text-zinc-400 border-dashed border-white/20";
   }
 };
 
@@ -61,22 +61,22 @@ const InlineCodeBlock = ({ language, code }: { language: string; code: string })
   };
 
   return (
-    <div className="my-6 rounded-xl border border-white/10 bg-[#0b0c10] overflow-hidden">
+    <div className="my-6 rounded-xl border border-white/10 bg-[#070708] overflow-hidden">
       <div className="flex items-center justify-between px-4 py-2 border-b border-white/[0.08] bg-white/[0.02]">
-        <span className="mono text-[11px] uppercase tracking-wider text-muted-foreground">
+        <span className="mono text-[11px] uppercase tracking-wider text-zinc-400">
           {language || "code"}
         </span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 mono text-[11px] text-muted-foreground hover:text-primary transition-colors"
+          className="inline-flex items-center gap-1.5 mono text-[11px] text-zinc-400 hover:text-white transition-colors"
         >
-          {copied ? <Check size={12} className="text-primary" /> : <Copy size={12} />}
+          {copied ? <Check size={12} className="text-white" /> : <Copy size={12} />}
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
       <pre className="p-4 overflow-x-auto text-sm leading-relaxed">
-        <code className="mono text-foreground/90">{code}</code>
+        <code className="mono text-zinc-200">{code}</code>
       </pre>
     </div>
   );
@@ -90,7 +90,7 @@ const renderInline = (text: string): ReactNode[] => {
       return (
         <code
           key={idx}
-          className="mono text-[0.875em] bg-white/[0.06] border border-white/10 px-1.5 py-0.5 rounded text-primary"
+          className="mono text-[0.875em] bg-white/[0.07] border border-white/10 px-1.5 py-0.5 rounded text-white"
         >
           {token.slice(1, -1)}
         </code>
@@ -98,14 +98,14 @@ const renderInline = (text: string): ReactNode[] => {
     }
     if (token.startsWith("**") && token.endsWith("**") && token.length >= 4) {
       return (
-        <strong key={idx} className="text-foreground font-semibold">
+        <strong key={idx} className="text-white font-semibold">
           {token.slice(2, -2)}
         </strong>
       );
     }
     if (token.startsWith("*") && token.endsWith("*") && token.length >= 2) {
       return (
-        <em key={idx} className="italic text-foreground/90">
+        <em key={idx} className="italic text-zinc-200">
           {token.slice(1, -1)}
         </em>
       );
@@ -120,7 +120,7 @@ const renderInline = (text: string): ReactNode[] => {
           href={href}
           target={isExternal ? "_blank" : undefined}
           rel={isExternal ? "noopener noreferrer" : undefined}
-          className="text-primary underline underline-offset-4 hover:text-amber-300 transition-colors"
+          className="text-white underline underline-offset-4 hover:text-zinc-300 transition-colors"
         >
           {label}
         </a>
@@ -157,7 +157,7 @@ const renderMarkdown = (content: string) => {
     const flushPara = () => {
       if (paraLines.length === 0) return;
       elements.push(
-        <p key={`p-${keyCounter++}`} className="text-muted-foreground leading-relaxed my-4">
+        <p key={`p-${keyCounter++}`} className="text-zinc-400 leading-relaxed my-4">
           {renderInline(paraLines.join(" "))}
         </p>
       );
@@ -167,10 +167,10 @@ const renderMarkdown = (content: string) => {
     const flushUl = () => {
       if (ulItems.length === 0) return;
       elements.push(
-        <ul key={`ul-${keyCounter++}`} className="space-y-2.5 my-4 text-muted-foreground">
+        <ul key={`ul-${keyCounter++}`} className="space-y-2.5 my-4 text-zinc-400">
           {ulItems.map((item, j) => (
             <li key={j} className="flex items-start gap-2.5 leading-relaxed">
-              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-primary/80 shrink-0" />
+              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-white/80 shrink-0" />
               <span>{renderInline(item)}</span>
             </li>
           ))}
@@ -184,7 +184,7 @@ const renderMarkdown = (content: string) => {
       elements.push(
         <ol
           key={`ol-${keyCounter++}`}
-          className="list-decimal list-inside space-y-2.5 my-4 text-muted-foreground"
+          className="list-decimal list-inside space-y-2.5 my-4 text-zinc-400"
         >
           {olItems.map((item, j) => (
             <li key={j} className="leading-relaxed">
@@ -201,7 +201,7 @@ const renderMarkdown = (content: string) => {
       elements.push(
         <blockquote
           key={`bq-${keyCounter++}`}
-          className="border-l-2 border-primary/60 pl-4 py-1 my-5 text-muted-foreground italic"
+          className="border-l-2 border-white/50 pl-4 py-1 my-5 text-zinc-300 italic"
         >
           {renderInline(bqLines.join(" "))}
         </blockquote>
@@ -235,9 +235,9 @@ const renderMarkdown = (content: string) => {
         elements.push(
           <h2
             key={`h2-${keyCounter++}`}
-            className="text-2xl font-bold tracking-tight mt-10 mb-4 text-foreground flex items-center gap-2.5"
+            className="text-2xl font-bold tracking-tight mt-10 mb-4 text-white flex items-center gap-2.5"
           >
-            <span className="inline-block w-1.5 h-5 rounded-full bg-primary/80" />
+            <span className="inline-block w-1.5 h-5 rounded-full bg-white" />
             <span>{line.replace(/^##\s+/, "")}</span>
           </h2>
         );
@@ -247,7 +247,7 @@ const renderMarkdown = (content: string) => {
       if (line.startsWith("### ")) {
         flushAll();
         elements.push(
-          <h3 key={`h3-${keyCounter++}`} className="text-lg font-semibold mt-7 mb-3 text-foreground">
+          <h3 key={`h3-${keyCounter++}`} className="text-lg font-semibold mt-7 mb-3 text-white">
             {line.replace(/^###\s+/, "")}
           </h3>
         );
@@ -261,7 +261,7 @@ const renderMarkdown = (content: string) => {
       ) {
         flushAll();
         elements.push(
-          <h3 key={`bhead-${keyCounter++}`} className="text-lg font-semibold mt-8 mb-3 text-foreground">
+          <h3 key={`bhead-${keyCounter++}`} className="text-lg font-semibold mt-8 mb-3 text-white">
             {line.slice(2, -2)}
           </h3>
         );
@@ -326,34 +326,32 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
+    <div className="min-h-screen bg-black text-foreground flex flex-col">
       <main className="flex-1 pt-28 md:pt-32 pb-24">
         <article className="container-custom">
-          {/* Breadcrumb */}
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <Link
               to="/projects"
-              className="inline-flex items-center gap-2 mono text-xs text-muted-foreground hover:text-primary transition-colors"
+              className="inline-flex items-center gap-2 mono text-xs text-zinc-400 hover:text-white transition-colors"
             >
               <ArrowLeft size={14} />
               All projects
             </Link>
-            <span className="mono text-xs text-muted-foreground">
+            <span className="mono text-xs text-zinc-500">
               ~/projects/{project.slug}
             </span>
           </div>
 
-          {/* Case Study Header */}
           <motion.header
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-12 pb-10 border-b border-white/[0.08]"
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-12 pb-10 border-b border-white/[0.09]"
           >
             <div className="flex flex-wrap items-center gap-2.5 mb-5">
-              <span className="mono text-xs text-primary">{project.id}</span>
-              <span className="mono text-xs text-muted-foreground">·</span>
-              <span className="mono text-xs text-muted-foreground">{project.year}</span>
+              <span className="mono text-xs text-white">{project.id}</span>
+              <span className="mono text-xs text-zinc-600">·</span>
+              <span className="mono text-xs text-zinc-400">{project.year}</span>
               <span
                 className={`mono text-[11px] px-2.5 py-0.5 rounded-full border ${statusBadgeClass(
                   project.status
@@ -362,20 +360,30 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
                 {project.status}
               </span>
               {project.priority && (
-                <span className="mono text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 inline-flex items-center gap-1">
+                <span className="mono text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-white border border-white/20 inline-flex items-center gap-1">
                   <Sparkles size={11} />
                   {project.priority}
                 </span>
               )}
             </div>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-3">
               {project.title}
             </h1>
-            <p className="mono text-sm text-primary/90 mb-4">{project.subtitle}</p>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl leading-relaxed">
+            <p className="mono text-sm text-zinc-300 mb-4">{project.subtitle}</p>
+            <p className="text-lg md:text-xl text-zinc-400 max-w-3xl leading-relaxed">
               {project.description}
             </p>
+
+            {project.image && (
+              <div className="mt-8 overflow-hidden rounded-2xl border border-white/[0.1] bg-[#060607] aspect-[16/9] max-h-[460px] w-full">
+                <img
+                  src={project.image}
+                  alt={project.title}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
           </motion.header>
 
           {/* 2-Column Case Study Layout */}
@@ -387,43 +395,42 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
               transition={{ duration: 0.45, delay: 0.08 }}
               className="lg:col-span-4 lg:sticky lg:top-28 space-y-5"
             >
-              <div className="lab-surface rounded-2xl p-6 space-y-6">
+              <div className="minimal-card rounded-2xl p-6 space-y-6">
                 <div className="grid grid-cols-2 gap-4 pb-5 border-b border-white/[0.08]">
                   <div>
-                    <span className="mono text-[11px] uppercase tracking-wider text-muted-foreground block mb-1">
+                    <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-1">
                       Year
                     </span>
-                    <span className="text-sm font-medium text-foreground">{project.year}</span>
+                    <span className="text-sm font-medium text-white">{project.year}</span>
                   </div>
                   <div>
-                    <span className="mono text-[11px] uppercase tracking-wider text-muted-foreground block mb-1">
+                    <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-1">
                       Tier
                     </span>
-                    <span className="text-sm font-medium text-foreground">
+                    <span className="text-sm font-medium text-white">
                       {formatTier(project.tier)}
                     </span>
                   </div>
                   <div className="col-span-2">
-                    <span className="mono text-[11px] uppercase tracking-wider text-muted-foreground block mb-1">
+                    <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-1">
                       Status
                     </span>
-                    <span className="text-sm font-medium text-primary">{project.status}</span>
+                    <span className="text-sm font-medium text-white">{project.status}</span>
                   </div>
                 </div>
 
-                {/* Showcases */}
                 {project.showcases.length > 0 && (
                   <div className="pb-5 border-b border-white/[0.08]">
-                    <span className="mono text-[11px] uppercase tracking-wider text-muted-foreground block mb-3">
+                    <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-3">
                       Core Capabilities
                     </span>
                     <ul className="space-y-2">
                       {project.showcases.map((item) => (
                         <li
                           key={item}
-                          className="text-xs sm:text-sm text-foreground/85 flex items-start gap-2"
+                          className="text-xs sm:text-sm text-zinc-300 flex items-start gap-2"
                         >
-                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-white shrink-0" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -431,16 +438,15 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
                   </div>
                 )}
 
-                {/* Tech Stack */}
                 <div>
-                  <span className="mono text-[11px] uppercase tracking-wider text-muted-foreground block mb-3">
+                  <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-3">
                     Tech Stack
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {project.tech.map((t) => (
                       <span
                         key={t}
-                        className="mono text-[11px] text-foreground/90 bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-md"
+                        className="mono text-[11px] text-zinc-200 bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-full"
                       >
                         {t}
                       </span>
@@ -448,13 +454,12 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
                   </div>
                 </div>
 
-                {/* Action Links */}
                 <div className="pt-2 space-y-2.5">
                   <MagneticButton className="w-full">
                     <button
                       type="button"
                       onClick={handleDiscuss}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition-colors"
                     >
                       <MessageSquare size={15} />
                       Discuss this project
@@ -467,7 +472,7 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
                         href={project.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-white/15 bg-white/[0.02] hover:border-primary/40 hover:text-primary transition-colors text-xs sm:text-sm"
+                        className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-full border border-white/15 hover:border-white/40 hover:text-white transition-colors text-xs sm:text-sm text-zinc-300"
                       >
                         <Github size={15} />
                         Source
@@ -478,7 +483,7 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
                         href={project.demo}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-white/15 bg-white/[0.02] hover:border-primary/40 hover:text-primary transition-colors text-xs sm:text-sm"
+                        className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-full border border-white/15 hover:border-white/40 hover:text-white transition-colors text-xs sm:text-sm text-zinc-300"
                       >
                         Live Demo
                         <ArrowUpRight size={15} />
@@ -489,26 +494,16 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
               </div>
             </motion.aside>
 
-            {/* Right Column: Playground + Architecture + Case Study */}
+            {/* Right Column: Architecture + Case Study + Optional Simulator */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.14 }}
               className="lg:col-span-8 space-y-10 min-w-0"
             >
-              {project.playgroundType && (
-                <section className="space-y-3">
-                  <div className="flex items-center gap-2 mono text-xs uppercase tracking-widest text-primary">
-                    <Terminal size={13} />
-                    <span>Interactive Lab // Live Simulator</span>
-                  </div>
-                  <ProjectPlayground type={project.playgroundType} />
-                </section>
-              )}
-
               {project.architecture && (
                 <section className="space-y-3">
-                  <div className="flex items-center gap-2 mono text-xs uppercase tracking-widest text-primary">
+                  <div className="flex items-center gap-2 mono text-xs uppercase tracking-widest text-zinc-300">
                     <Layers size={13} />
                     <span>System Topology // Architecture</span>
                   </div>
@@ -520,42 +515,52 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
                 </section>
               )}
 
-              <section className="lab-surface rounded-2xl p-6 md:p-8">
-                <div className="mono text-[11px] uppercase tracking-widest text-muted-foreground mb-4">
+              <section className="minimal-card rounded-2xl p-6 md:p-8">
+                <div className="mono text-[11px] uppercase tracking-widest text-zinc-500 mb-4">
                   Engineering Case Study
                 </div>
                 <div className="max-w-none">{renderMarkdown(project.longDescription)}</div>
               </section>
+
+              {project.playgroundType && (
+                <section className="space-y-3">
+                  <div className="flex items-center gap-2 mono text-xs uppercase tracking-widest text-zinc-300">
+                    <Terminal size={13} />
+                    <span>Interactive Concept Simulator</span>
+                  </div>
+                  <ProjectPlayground type={project.playgroundType} />
+                </section>
+              )}
             </motion.div>
           </div>
 
           {/* Previous / Next Navigation */}
           <div className="mt-16 pt-10 border-t border-white/[0.08] grid md:grid-cols-2 gap-4">
             <Link to={`/projects/${prevProject.slug}`} className="group block">
-              <SpotlightCard className="rounded-2xl p-5 h-full hover:border-primary/35 transition-colors">
-                <span className="mono text-[11px] uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 mb-2">
+              <SpotlightCard className="rounded-2xl p-5 h-full">
+                <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 flex items-center gap-1.5 mb-2">
                   <ArrowLeft size={12} />
                   Previous System
                 </span>
-                <div className="text-base sm:text-lg font-semibold group-hover:text-primary transition-colors">
+                <div className="text-base sm:text-lg font-semibold text-white group-hover:text-zinc-300 transition-colors">
                   {prevProject.title}
                 </div>
-                <div className="mono text-xs text-muted-foreground mt-1">
+                <div className="mono text-xs text-zinc-400 mt-1">
                   {prevProject.subtitle}
                 </div>
               </SpotlightCard>
             </Link>
 
             <Link to={`/projects/${nextProject.slug}`} className="group block">
-              <SpotlightCard className="rounded-2xl p-5 h-full hover:border-primary/35 transition-colors md:text-right">
-                <span className="mono text-[11px] uppercase tracking-wider text-muted-foreground flex items-center md:justify-end gap-1.5 mb-2">
+              <SpotlightCard className="rounded-2xl p-5 h-full md:text-right">
+                <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 flex items-center md:justify-end gap-1.5 mb-2">
                   Next System
                   <ArrowRight size={12} />
                 </span>
-                <div className="text-base sm:text-lg font-semibold group-hover:text-primary transition-colors">
+                <div className="text-base sm:text-lg font-semibold text-white group-hover:text-zinc-300 transition-colors">
                   {nextProject.title}
                 </div>
-                <div className="mono text-xs text-muted-foreground mt-1">
+                <div className="mono text-xs text-zinc-400 mt-1">
                   {nextProject.subtitle}
                 </div>
               </SpotlightCard>
