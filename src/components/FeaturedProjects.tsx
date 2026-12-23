@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
@@ -13,6 +13,36 @@ const FeaturedProjects = () => {
   const flagships = getFlagshipProjects();
   const railRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || e.deltaY === 0) return;
+
+      const delta =
+        e.deltaMode === 1
+          ? e.deltaY * 32
+          : e.deltaMode === 2
+            ? e.deltaY * rail.clientWidth
+            : e.deltaY;
+
+      const maxScroll = rail.scrollWidth - rail.clientWidth;
+      if (maxScroll <= 0) return;
+
+      const canScrollRight = delta > 0 && rail.scrollLeft < maxScroll - 2;
+      const canScrollLeft = delta < 0 && rail.scrollLeft > 2;
+
+      if (canScrollRight || canScrollLeft) {
+        e.preventDefault();
+        rail.scrollLeft += delta;
+      }
+    };
+
+    rail.addEventListener("wheel", handleWheel, { passive: false });
+    return () => rail.removeEventListener("wheel", handleWheel);
+  }, []);
 
   const scrollToCard = (index: number) => {
     const clamped = Math.max(0, Math.min(flagships.length - 1, index));
@@ -106,17 +136,17 @@ const FeaturedProjects = () => {
               {flagships[activeIndex]?.title}
             </span>
             <span className="hidden sm:inline">
-              Drag, scroll horizontally, or select index →
+              Scroll horizontally or select index →
             </span>
           </div>
         </HorizontalDrift>
       </div>
 
-      {/* Horizontal Swipe/Snap Framer Showcase Rail */}
+      {/* Horizontal Swipe/Wheel Framer Showcase Rail */}
       <div
         ref={railRef}
         onScroll={handleRailScroll}
-        className="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-pl-5 md:scroll-pl-10 px-5 md:px-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))] pb-4 no-scrollbar"
+        className="flex gap-6 overflow-x-auto snap-x snap-mandatory md:snap-none scroll-pl-5 md:scroll-pl-10 px-5 md:px-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))] pb-4 no-scrollbar"
       >
         {flagships.map((project, index) => (
           <DirectionalReveal
