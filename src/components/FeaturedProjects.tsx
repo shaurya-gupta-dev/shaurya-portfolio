@@ -88,9 +88,7 @@ const FeaturedProjects = () => {
       <div className="container-custom">
         <SectionIndex
           index="01"
-          label="SELECTED WORK"
-          title="Flagship AI & product systems."
-          subtitle="Swipe or step horizontally through key builds. Open any project for the interactive system architecture and case study."
+          title="Selected Work"
           rightSlot={
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5">
