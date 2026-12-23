@@ -7,7 +7,7 @@ import {
   MaskReveal,
   VelocityMarquee,
 } from "@/components/lab/MotionPrimitives";
-import { practicalEvidence, profile } from "@/data/profile";
+import { practicalEvidence } from "@/data/profile";
 
 interface HeroProps {
   onOpenContact: (topic?: string) => void;
@@ -43,64 +43,85 @@ const Hero = ({ onOpenContact, onOpenCommand }: HeroProps) => {
         {/* Left Editorial Column aligned to container-custom */}
         <div className="container-custom relative z-10 w-full">
           <div className="w-full lg:w-[46%] xl:w-[44%]">
-            <h1 className="text-5xl sm:text-7xl lg:text-[4.75rem] xl:text-[5.75rem] font-semibold tracking-[-0.04em] leading-[0.95] text-white mb-5 sm:mb-6">
+            <h1 className="text-5xl sm:text-7xl lg:text-[4.85rem] xl:text-[5.85rem] font-semibold tracking-[-0.045em] leading-[0.92] text-white mb-6 sm:mb-8 select-none">
               <MaskReveal delay={0.05}>
                 <span className="block">Shaurya</span>
               </MaskReveal>
-              <MaskReveal delay={0.12}>
-                <span className="block mt-1">
-                  <span className="serif-italic font-normal text-zinc-200 tracking-[-0.01em] pr-1">
+              <MaskReveal delay={0.14}>
+                <span className="flex items-center gap-3.5 sm:gap-5 mt-1 sm:mt-1.5 pl-4 sm:pl-10">
+                  <motion.span
+                    aria-hidden="true"
+                    initial={prefersReducedMotion ? false : { scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 0.65, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                    className="h-px w-8 sm:w-14 origin-left bg-gradient-to-r from-white/70 to-white/20 shrink-0"
+                  />
+                  <span className="serif-italic font-normal text-zinc-200 tracking-[-0.015em] pr-2">
                     Gupta
                   </span>
                 </span>
               </MaskReveal>
             </h1>
 
-            <motion.p
+            <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="text-sm sm:text-base lg:text-lg text-zinc-400 max-w-md xl:max-w-lg leading-relaxed mb-7 sm:mb-8"
+              transition={{ duration: 0.55, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="relative pl-4 sm:pl-5 border-l border-white/[0.14] max-w-md xl:max-w-lg mb-8 sm:mb-9"
             >
-              {profile.subheadline}
-            </motion.p>
+              <motion.span
+                aria-hidden="true"
+                initial={prefersReducedMotion ? false : { scaleY: 0 }}
+                animate={{ scaleY: 1 }}
+                transition={{ duration: 0.6, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute -left-[1px] top-0 h-7 w-[1.5px] origin-top bg-white"
+              />
+              <p className="text-sm sm:text-base lg:text-[1.0625rem] text-zinc-400 leading-[1.65]">
+                I design and engineer practical{" "}
+                <span className="text-zinc-100 font-medium">LLM applications</span>,{" "}
+                <span className="text-zinc-100 font-medium">semantic vector search</span>{" "}
+                engines, and modern web products in{" "}
+                <span className="text-zinc-100 font-medium">Python, React, and Next.js</span>.
+              </p>
+            </motion.div>
 
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-wrap items-center gap-3"
+              transition={{ duration: 0.55, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-wrap items-center gap-3 sm:gap-3.5"
             >
               <MagneticButton
                 onClick={scrollToProjects}
-                className="group inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-white text-black font-semibold text-sm tracking-tight hover:bg-zinc-200 transition-colors"
+                className="group inline-flex items-center gap-3 pl-5 sm:pl-6 pr-2 py-2 rounded-full bg-white text-black font-semibold text-sm tracking-tight hover:bg-zinc-200 transition-colors"
               >
                 <span>Selected Work</span>
-                <ArrowDownRight
-                  size={16}
-                  className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
-                />
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black text-white transition-transform duration-300 group-hover:rotate-45">
+                  <ArrowDownRight size={14} />
+                </span>
               </MagneticButton>
 
               <MagneticButton
                 onClick={() => onOpenContact("AI & LLM Engineering")}
-                className="group inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-full border border-white/15 text-white hover:border-white/40 hover:bg-white/[0.04] font-medium text-sm transition-colors"
+                className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full border border-white/15 bg-white/[0.02] text-zinc-200 hover:text-white hover:border-white/40 hover:bg-white/[0.05] font-medium text-sm transition-colors"
               >
+                <span className="h-1.5 w-1.5 rounded-full bg-white/80 group-hover:bg-white transition-colors" />
                 <span>Get in Touch</span>
                 <ArrowUpRight
-                  size={15}
-                  className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  size={14}
+                  className="text-zinc-400 group-hover:text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 />
               </MagneticButton>
 
               <button
                 type="button"
                 onClick={onOpenCommand}
-                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full border border-white/10 text-zinc-400 hover:text-white hover:border-white/25 mono text-xs transition-colors"
+                className="group inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-white/15 bg-white/[0.03] shadow-[inset_0_-2px_0_rgba(255,255,255,0.12)] text-zinc-300 hover:text-white hover:border-white/35 hover:bg-white/[0.06] active:translate-y-[1px] mono text-xs transition-all"
                 aria-label="Open Command Palette"
+                title="Quick Command Palette"
               >
-                <Command size={13} />
-                <span>⌘K</span>
+                <Command size={12} className="text-zinc-400 group-hover:text-white transition-colors" />
+                <span>K</span>
               </button>
             </motion.div>
           </div>
