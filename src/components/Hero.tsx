@@ -114,31 +114,37 @@ const Hero = ({ onOpenContact, onOpenCommand }: HeroProps) => {
             style={prefersReducedMotion ? undefined : { y: photoY, x: photoX }}
             className="lg:col-span-7 will-change-transform flex items-center justify-center lg:justify-end"
           >
-            <div className="relative w-[82%] sm:w-[85%] lg:w-[90%] h-[20svh] sm:h-[30svh] lg:h-[53dvh] xl:h-[58dvh] max-h-[624px] bg-black overflow-hidden select-none pointer-events-none">
-              <img
-                src={heroStudioImg}
-                alt="Minimalist monochrome workstation hardware"
-                decoding="async"
-                fetchPriority="high"
-                className="h-full w-full object-cover object-[52%_62%] mix-blend-lighten brightness-110 contrast-105"
-              />
-              {/* Soft outer-edge feather so borders dissolve seamlessly into #000000 without dimming the subject */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    "radial-gradient(ellipse 84% 82% at 62% 56%, transparent 60%, rgba(0,0,0,0.55) 86%, #000000 100%)",
-                }}
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-black/85 to-transparent"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black to-transparent"
-              />
+            <div className="w-[82%] sm:w-[85%] lg:w-[90%] flex flex-col">
+              <div className="relative w-full h-[20svh] sm:h-[30svh] lg:h-[53dvh] xl:h-[58dvh] max-h-[624px] bg-black overflow-hidden select-none pointer-events-none">
+                <img
+                  src={heroStudioImg}
+                  alt="Minimalist monochrome workstation hardware"
+                  decoding="async"
+                  fetchPriority="high"
+                  className="h-full w-full object-cover object-[52%_62%] mix-blend-lighten brightness-110 contrast-105"
+                />
+                {/* Soft outer-edge feather so borders dissolve seamlessly into #000000 without dimming the subject */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse 84% 82% at 62% 56%, transparent 60%, rgba(0,0,0,0.55) 86%, #000000 100%)",
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-black/85 to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black to-transparent"
+                />
+              </div>
+              <div className="flex items-center justify-between pt-3 border-t border-white/[0.08] mono text-[11px] text-zinc-400">
+                <span>{profile.location} · IST</span>
+                <span className="text-zinc-200">Python · LLMs · Next.js</span>
+              </div>
             </div>
           </motion.div>
         </div>
