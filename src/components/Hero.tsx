@@ -44,31 +44,14 @@ const Hero = ({ onOpenContact, onOpenCommand }: HeroProps) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Editorial Column */}
           <div className="lg:col-span-7">
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-5 sm:mb-6 mono text-[11px] tracking-[0.2em] uppercase text-zinc-400"
-            >
-              <span className="text-white font-medium">{profile.name}</span>
-              <span className="text-white/20">/</span>
-              <span>AI &amp; LLM Engineer</span>
-              <span className="text-white/20">/</span>
-              <span className="inline-flex items-center gap-1.5 text-zinc-200">
-                <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                {profile.availability}
-              </span>
-            </motion.div>
-
-            <h1 className="text-4xl sm:text-6xl lg:text-[4.25rem] xl:text-[5.25rem] font-semibold tracking-[-0.04em] leading-[0.95] text-white mb-5 sm:mb-6">
+            <h1 className="text-5xl sm:text-7xl lg:text-[4.75rem] xl:text-[5.75rem] font-semibold tracking-[-0.04em] leading-[0.95] text-white mb-5 sm:mb-6">
               <MaskReveal delay={0.05}>
-                <span className="block">Intelligent</span>
+                <span className="block">Shaurya</span>
               </MaskReveal>
               <MaskReveal delay={0.12}>
                 <span className="block mt-1">
-                  systems that{" "}
                   <span className="serif-italic font-normal text-zinc-200 tracking-[-0.01em] pr-1">
-                    ship.
+                    Gupta
                   </span>
                 </span>
               </MaskReveal>
