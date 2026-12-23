@@ -64,25 +64,45 @@ const Hero = ({ onOpenContact, onOpenCommand }: HeroProps) => {
             </h1>
 
             <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative pl-4 sm:pl-5 border-l border-white/[0.14] max-w-md xl:max-w-lg mb-8 sm:mb-9"
+              className="relative max-w-xl mb-7 sm:mb-8 pt-4 sm:pt-5 border-t border-white/[0.1]"
             >
               <motion.span
                 aria-hidden="true"
-                initial={prefersReducedMotion ? false : { scaleY: 0 }}
-                animate={{ scaleY: 1 }}
-                transition={{ duration: 0.6, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute -left-[1px] top-0 h-7 w-[1.5px] origin-top bg-white"
+                initial={prefersReducedMotion ? false : { scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.7, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute left-0 -top-px h-px w-20 origin-left bg-white/85"
               />
-              <p className="text-sm sm:text-base lg:text-[1.0625rem] text-zinc-400 leading-[1.65]">
-                I design and engineer practical{" "}
-                <span className="text-zinc-100 font-medium">LLM applications</span>,{" "}
-                <span className="text-zinc-100 font-medium">semantic vector search</span>{" "}
-                engines, and modern web products in{" "}
-                <span className="text-zinc-100 font-medium">Python, React, and Next.js</span>.
-              </p>
+              <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-5">
+                <span className="shrink-0 inline-flex items-center gap-2 pt-1.5 mono text-[10px] uppercase tracking-[0.22em] text-zinc-500 select-none">
+                  <span className="h-1 w-1 rounded-full bg-white/80" />
+                  Brief
+                </span>
+                <p className="text-sm sm:text-base lg:text-[1.0625rem] text-zinc-400 leading-[1.7]">
+                  I design and engineer practical{" "}
+                  <span className="text-white font-medium border-b border-white/25 pb-[1px]">
+                    LLM applications
+                  </span>
+                  ,{" "}
+                  <span className="text-white font-medium border-b border-white/25 pb-[1px]">
+                    semantic vector search engines
+                  </span>
+                  ,{" "}
+                  <span className="text-white font-medium border-b border-white/25 pb-[1px]">
+                    modern web products
+                  </span>{" "}
+                  in{" "}
+                  <span className="text-zinc-100 font-medium">
+                    Python, React, Next.js
+                  </span>{" "}
+                  <span className="serif-italic text-zinc-200 text-[1.15em] tracking-wide">
+                    and much more.
+                  </span>
+                </p>
+              </div>
             </motion.div>
 
             <motion.div

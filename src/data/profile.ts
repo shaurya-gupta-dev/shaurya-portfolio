@@ -55,7 +55,7 @@ export const profile: Profile = {
   roleTitle: "AI & LLM Engineer · Full-Stack Builder",
   headline: "Intelligent systems that ship.",
   subheadline:
-    "I design and engineer practical LLM applications, semantic vector search engines, and modern web products in Python, React, and Next.js.",
+    "I design and engineer practical LLM applications, semantic vector search engines, modern web products in Python, React, Next.js and much more.",
   bioParagraphs: [
     "I build end-to-end AI software where language models, embeddings, and clean product interfaces meet—from product research agents and multi-provider LLM routers to FAISS-backed semantic memory.",
     "Alongside Python, Flask, React, and Next.js delivery, I lead team engineering such as ATLAS for SIH 2026 while deepening my foundations in RAG systems, LangGraph, PyTorch, and cloud architecture.",
