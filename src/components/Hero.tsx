@@ -114,7 +114,7 @@ const Hero = ({ onOpenContact, onOpenCommand }: HeroProps) => {
             style={prefersReducedMotion ? undefined : { y: photoY, x: photoX }}
             className="lg:col-span-7 will-change-transform flex items-center justify-center lg:justify-end"
           >
-            <div className="relative w-full lg:w-[112%] lg:-mr-[8%] h-[25svh] sm:h-[38svh] lg:h-[66dvh] xl:h-[72dvh] max-h-[780px] bg-black overflow-hidden select-none pointer-events-none">
+            <div className="relative w-[82%] sm:w-[85%] lg:w-[90%] h-[20svh] sm:h-[30svh] lg:h-[53dvh] xl:h-[58dvh] max-h-[624px] bg-black overflow-hidden select-none pointer-events-none">
               <img
                 src={heroStudioImg}
                 alt="Minimalist monochrome workstation hardware"
