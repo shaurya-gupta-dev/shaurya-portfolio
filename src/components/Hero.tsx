@@ -23,9 +23,8 @@ const Hero = ({ onOpenContact, onOpenCommand }: HeroProps) => {
     offset: ["start start", "end start"],
   });
 
-  // Combined vertical + horizontal scroll-linked parallax on the framed studio photo
+  // Vertical scroll-linked parallax on the right-edge studio visual
   const photoY = useTransform(scrollYProgress, [0, 1], [0, -36]);
-  const photoX = useTransform(scrollYProgress, [0, 1], [0, 20]);
 
   const scrollToProjects = () => {
     const el = document.getElementById("projects");
@@ -40,10 +39,10 @@ const Hero = ({ onOpenContact, onOpenCommand }: HeroProps) => {
       id="hero"
       className="relative bg-black min-h-[100dvh] flex flex-col justify-between pt-16 sm:pt-20 pb-0 overflow-hidden"
     >
-      <div className="container-custom flex-1 flex items-center py-3 sm:py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-2 items-center w-full">
-          {/* Left Editorial Column */}
-          <div className="lg:col-span-5 relative z-10">
+      <div className="relative flex-1 flex flex-col lg:flex-row lg:items-center justify-center py-3 sm:py-6 gap-5 lg:gap-0">
+        {/* Left Editorial Column aligned to container-custom */}
+        <div className="container-custom relative z-10 w-full">
+          <div className="w-full lg:w-[46%] xl:w-[44%]">
             <h1 className="text-5xl sm:text-7xl lg:text-[4.75rem] xl:text-[5.75rem] font-semibold tracking-[-0.04em] leading-[0.95] text-white mb-5 sm:mb-6">
               <MaskReveal delay={0.05}>
                 <span className="block">Shaurya</span>
@@ -105,46 +104,41 @@ const Hero = ({ onOpenContact, onOpenCommand }: HeroProps) => {
               </button>
             </motion.div>
           </div>
+        </div>
 
-          {/* Right Borderless Camouflaged Studio Visual */}
+        {/* Right Borderless Camouflaged Studio Visual flush to the right viewport edge */}
+        <div className="self-end lg:self-auto lg:absolute lg:right-0 lg:top-1/2 lg:-translate-y-1/2 w-[88%] sm:w-[78%] lg:w-[50vw] xl:w-[49vw] max-w-[740px]">
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, x: 28 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.7, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            style={prefersReducedMotion ? undefined : { y: photoY, x: photoX }}
-            className="lg:col-span-7 will-change-transform flex items-center justify-center lg:justify-end"
+            style={prefersReducedMotion ? undefined : { y: photoY }}
+            className="w-full flex flex-col will-change-transform"
           >
-            <div className="w-[82%] sm:w-[85%] lg:w-[90%] flex flex-col">
-              <div className="relative w-full h-[20svh] sm:h-[30svh] lg:h-[53dvh] xl:h-[58dvh] max-h-[624px] bg-black overflow-hidden select-none pointer-events-none">
-                <img
-                  src={heroStudioImg}
-                  alt="Minimalist monochrome workstation hardware"
-                  decoding="async"
-                  fetchPriority="high"
-                  className="h-full w-full object-cover object-[52%_62%] mix-blend-lighten brightness-110 contrast-105"
-                />
-                {/* Soft outer-edge feather so borders dissolve seamlessly into #000000 without dimming the subject */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "radial-gradient(ellipse 84% 82% at 62% 56%, transparent 60%, rgba(0,0,0,0.55) 86%, #000000 100%)",
-                  }}
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-black/85 to-transparent"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black to-transparent"
-                />
-              </div>
-              <div className="flex items-center justify-between pt-3 border-t border-white/[0.08] mono text-[11px] text-zinc-400">
-                <span>{profile.location} · IST</span>
-                <span className="text-zinc-200">Python · LLMs · Next.js</span>
-              </div>
+            <div className="relative w-full h-[20svh] sm:h-[30svh] lg:h-[53dvh] xl:h-[58dvh] max-h-[624px] bg-black overflow-hidden select-none pointer-events-none">
+              <img
+                src={heroStudioImg}
+                alt="Minimalist monochrome workstation hardware"
+                decoding="async"
+                fetchPriority="high"
+                className="h-full w-full object-cover object-[100%_62%] mix-blend-lighten brightness-110 contrast-105"
+              />
+              {/* Feather top, bottom, and left edges into #000000 while keeping right edge flush */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-black via-black/65 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black to-transparent"
+              />
+            </div>
+            <div className="flex items-center justify-end pt-3 pr-5 sm:pr-8 lg:pr-14 border-t border-white/[0.08] mono text-[11px] text-zinc-200">
+              <span>Python · LLMs · Next.js</span>
             </div>
           </motion.div>
         </div>
