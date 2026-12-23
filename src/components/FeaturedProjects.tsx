@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
 import {
   DirectionalReveal,
-  HorizontalDrift,
   SectionIndex,
 } from "@/components/lab/MotionPrimitives";
 import { getFlagshipProjects } from "@/data/projects";
@@ -85,9 +84,8 @@ const FeaturedProjects = () => {
       id="projects"
       className="section-padding relative scroll-mt-20 overflow-hidden cv-auto"
     >
-      <div className="container-custom">
+      <div className="container-custom mb-8">
         <SectionIndex
-          index="01"
           title="Selected Work"
           rightSlot={
             <div className="flex items-center gap-3">
@@ -125,19 +123,6 @@ const FeaturedProjects = () => {
             </div>
           }
         />
-
-        {/* Subtle Scroll-Linked Horizontal Banner */}
-        <HorizontalDrift fromX={-24} toX={24} className="mt-6 mb-8">
-          <div className="flex items-center justify-between mono text-[11px] uppercase tracking-[0.22em] text-zinc-500">
-            <span>
-              0{activeIndex + 1} / 0{flagships.length} —{" "}
-              {flagships[activeIndex]?.title}
-            </span>
-            <span className="hidden sm:inline">
-              Scroll horizontally or select index →
-            </span>
-          </div>
-        </HorizontalDrift>
       </div>
 
       {/* Horizontal Swipe/Wheel Framer Showcase Rail */}

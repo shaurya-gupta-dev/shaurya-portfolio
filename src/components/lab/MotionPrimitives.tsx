@@ -481,7 +481,7 @@ export function ScrollProgressRail({ className }: ScrollProgressRailProps) {
 }
 
 export interface SectionIndexProps {
-  index: string;
+  index?: string;
   label?: string;
   title: string;
   subtitle?: string;
@@ -497,7 +497,7 @@ export function SectionIndex({
   rightSlot,
   className,
 }: SectionIndexProps) {
-  const formattedTag = label ? `${index} // ${label}` : index;
+  const formattedTag = index && label ? `${index} // ${label}` : index || label;
 
   return (
     <div
@@ -507,9 +507,11 @@ export function SectionIndex({
       )}
     >
       <DirectionalReveal direction="left" className="space-y-2.5 max-w-2xl">
-        <div className="mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
-          {formattedTag}
-        </div>
+        {formattedTag && (
+          <div className="mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
+            {formattedTag}
+          </div>
+        )}
         <h2 className="text-3xl md:text-5xl font-semibold tracking-[-0.025em] text-white">
           {title}
         </h2>
