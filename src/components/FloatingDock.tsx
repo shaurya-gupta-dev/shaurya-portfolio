@@ -50,6 +50,9 @@ export const FloatingDock = ({ onOpenCommand, onOpenContact }: FloatingDockProps
   const location = useLocation();
   const navigate = useNavigate();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isAtHeroTop, setIsAtHeroTop] = useState<boolean>(
+    () => location.pathname === "/" && (typeof window === "undefined" || window.scrollY < 80),
+  );
   const [activeSection, setActiveSection] = useState<string>("home");
 
   // Scroll smoothly to hash target after cross-route navigation to "/"
@@ -81,6 +84,7 @@ export const FloatingDock = ({ onOpenCommand, onOpenContact }: FloatingDockProps
     const updateActive = () => {
       const y = window.scrollY;
       setIsScrolled(y > 28);
+      setIsAtHeroTop(location.pathname === "/" && y < 80);
 
       if (location.pathname.startsWith("/projects")) {
         setActiveSection("projects");
@@ -182,7 +186,7 @@ export const FloatingDock = ({ onOpenCommand, onOpenContact }: FloatingDockProps
         }`}
       >
         <div className="container-custom flex items-center justify-between gap-3">
-          {/* Left: Brand & Availability */}
+          {/* Left: Brand */}
           <div className="flex items-center gap-3 min-w-0">
             <Link
               to="/"
@@ -199,14 +203,6 @@ export const FloatingDock = ({ onOpenCommand, onOpenContact }: FloatingDockProps
                 {profile.handle}
               </span>
             </Link>
-
-            <span
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.03] px-2.5 py-0.5 mono text-[11px] text-zinc-300"
-              title="Current availability"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
-              <span>{profile.availability}</span>
-            </span>
           </div>
 
           {/* Right: Command Trigger + Contact CTA */}
@@ -240,7 +236,11 @@ export const FloatingDock = ({ onOpenCommand, onOpenContact }: FloatingDockProps
         aria-label="Primary dock navigation"
         className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-1.25rem)]"
       >
-        <div className="glass-surface rounded-full p-1.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.95)] border border-white/[0.12] flex items-center gap-0.5 sm:gap-1">
+        <motion.div
+          animate={{ y: isAtHeroTop ? -36 : 0 }}
+          transition={{ type: "spring", stiffness: 360, damping: 32 }}
+          className="glass-surface rounded-full p-1.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.95)] border border-white/[0.12] flex items-center gap-0.5 sm:gap-1"
+        >
           {dockItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeSection === item.id;
@@ -276,7 +276,7 @@ export const FloatingDock = ({ onOpenCommand, onOpenContact }: FloatingDockProps
               </button>
             );
           })}
-        </div>
+        </motion.div>
       </nav>
     </>
   );

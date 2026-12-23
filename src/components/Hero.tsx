@@ -38,12 +38,12 @@ const Hero = ({ onOpenContact, onOpenCommand }: HeroProps) => {
     <section
       ref={sectionRef}
       id="hero"
-      className="relative bg-black min-h-[100svh] flex flex-col justify-between pt-20 sm:pt-24 pb-20 sm:pb-24 overflow-hidden"
+      className="relative bg-black min-h-[100dvh] flex flex-col justify-between pt-16 sm:pt-20 pb-0 overflow-hidden"
     >
-      <div className="container-custom my-auto py-4 sm:py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <div className="container-custom flex-1 flex items-center py-3 sm:py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-2 items-center w-full">
           {/* Left Editorial Column */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-5 relative z-10">
             <h1 className="text-5xl sm:text-7xl lg:text-[4.75rem] xl:text-[5.75rem] font-semibold tracking-[-0.04em] leading-[0.95] text-white mb-5 sm:mb-6">
               <MaskReveal delay={0.05}>
                 <span className="block">Shaurya</span>
@@ -61,7 +61,7 @@ const Hero = ({ onOpenContact, onOpenCommand }: HeroProps) => {
               initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="text-sm sm:text-base lg:text-lg text-zinc-400 max-w-xl leading-relaxed mb-7 sm:mb-8"
+              className="text-sm sm:text-base lg:text-lg text-zinc-400 max-w-md xl:max-w-lg leading-relaxed mb-7 sm:mb-8"
             >
               {profile.subheadline}
             </motion.p>
@@ -106,35 +106,50 @@ const Hero = ({ onOpenContact, onOpenCommand }: HeroProps) => {
             </motion.div>
           </div>
 
-          {/* Right Framed Studio Visual constrained to fit within 100svh */}
+          {/* Right Borderless Camouflaged Studio Visual */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, x: 28 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.7, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
             style={prefersReducedMotion ? undefined : { y: photoY, x: photoX }}
-            className="lg:col-span-5 will-change-transform"
+            className="lg:col-span-7 will-change-transform flex items-center justify-center lg:justify-end"
           >
-            <div className="relative mx-auto max-w-sm lg:max-w-md xl:max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-[#050506]">
-              <div className="aspect-[4/3] lg:aspect-[5/5] max-h-[42svh] lg:max-h-[54svh] w-full overflow-hidden">
-                <img
-                  src={heroStudioImg}
-                  alt="Minimalist monochrome workstation hardware"
-                  decoding="async"
-                  fetchPriority="high"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="flex items-center justify-between px-4 py-2.5 border-t border-white/[0.08] bg-black/90 mono text-[11px] text-zinc-400">
-                <span>{profile.location} · IST</span>
-                <span className="text-zinc-200">Python · LLMs · Next.js</span>
-              </div>
+            <div className="relative w-full lg:w-[112%] lg:-mr-[8%] h-[25svh] sm:h-[38svh] lg:h-[66dvh] xl:h-[72dvh] max-h-[780px] bg-black overflow-hidden select-none pointer-events-none">
+              <img
+                src={heroStudioImg}
+                alt="Minimalist monochrome workstation hardware"
+                decoding="async"
+                fetchPriority="high"
+                className="h-full w-full object-cover object-[52%_62%] mix-blend-lighten brightness-110 contrast-105"
+              />
+              {/* Soft outer-edge feather so borders dissolve seamlessly into #000000 without dimming the subject */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(ellipse 84% 82% at 62% 56%, transparent 60%, rgba(0,0,0,0.55) 86%, #000000 100%)",
+                }}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-black/85 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black to-transparent"
+              />
             </div>
           </motion.div>
         </div>
       </div>
 
-      {/* Horizontal Velocity Stack Marquee */}
-      <VelocityMarquee items={practicalEvidence} durationSec={30} />
+      {/* Horizontal Velocity Stack Marquee anchored at very bottom */}
+      <VelocityMarquee
+        items={practicalEvidence}
+        durationSec={30}
+        className="shrink-0 relative z-20 border-b-0 py-2.5 sm:py-3"
+      />
     </section>
   );
 };
