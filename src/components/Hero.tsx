@@ -42,8 +42,8 @@ const Hero = ({ onOpenContact, onOpenCommand }: HeroProps) => {
       <div className="relative flex-1 flex flex-col lg:flex-row lg:items-center justify-center py-3 sm:py-6 gap-5 lg:gap-0">
         {/* Left Editorial Column aligned to container-custom */}
         <div className="container-custom relative z-10 w-full">
-          <div className="w-full lg:w-[46%] xl:w-[44%]">
-            <h1 className="text-5xl sm:text-7xl lg:text-[4.85rem] xl:text-[5.85rem] font-semibold tracking-[-0.045em] leading-[0.92] text-white mb-6 sm:mb-8 select-none">
+          <div className="w-full lg:w-[49%] xl:w-[48%]">
+            <h1 className="text-[3.5rem] sm:text-[5.25rem] lg:text-[5.75rem] xl:text-[7rem] 2xl:text-[7.5rem] font-semibold tracking-[-0.045em] leading-[0.9] text-white mb-5 sm:mb-7 select-none">
               <MaskReveal delay={0.05}>
                 <span className="block">Shaurya</span>
               </MaskReveal>
