@@ -17,7 +17,6 @@ export function useSectionSnap() {
     let arrivedAt = 0;
     let lastSnapDir = 0; // 1 = down, -1 = up
     let lastWheelAt = 0;
-    let prevWheelAbs = 0;
     let gestureLocked = false;
     let gestureUnlockTimer = 0;
 
@@ -50,7 +49,7 @@ export function useSectionSnap() {
       window.clearTimeout(gestureUnlockTimer);
       gestureUnlockTimer = window.setTimeout(() => {
         gestureLocked = false;
-      }, 240);
+      }, 300);
     };
 
     const snapScrollTo = (targetY: number, dir: 1 | -1) => {
@@ -108,13 +107,11 @@ export function useSectionSnap() {
           : e.deltaMode === 2
             ? e.deltaY * window.innerHeight
             : e.deltaY;
-      const absDelta = Math.abs(normalizedDelta);
       const dir: 1 | -1 = normalizedDelta > 0 ? 1 : -1;
 
       if (isAnimating) {
         e.preventDefault();
         lastWheelAt = now;
-        prevWheelAbs = absDelta;
         return;
       }
 
@@ -122,14 +119,11 @@ export function useSectionSnap() {
         const gapSinceLastWheel = now - lastWheelAt;
         const elapsedSinceArrival = now - arrivedAt;
         const isOppositeDir = dir !== lastSnapDir && elapsedSinceArrival >= 120;
-        const isFreshPause = gapSinceLastWheel >= 240;
-        const isStrongNewFlick =
-          elapsedSinceArrival >= 260 && absDelta > prevWheelAbs * 2.5 + 15;
+        const isFreshPause = gapSinceLastWheel >= 300;
 
-        if (!isOppositeDir && !isFreshPause && !isStrongNewFlick) {
+        if (!isOppositeDir && !isFreshPause) {
           e.preventDefault();
           lastWheelAt = now;
-          prevWheelAbs = absDelta;
           scheduleGestureUnlock();
           return;
         }
@@ -137,7 +131,6 @@ export function useSectionSnap() {
       }
 
       lastWheelAt = now;
-      prevWheelAbs = absDelta;
 
       const bounds = getAnchors();
       if (!bounds) return;
@@ -160,7 +153,7 @@ export function useSectionSnap() {
         }
 
         // 2. About & Capabilities -> Prototypes & R&D
-        const atAboutView = y >= aboutTop - 16 && y < labTop - 6;
+        const atAboutView = y >= aboutTop - 40 && y < labTop - 6;
         if (atAboutView) {
           e.preventDefault();
           snapScrollTo(labTop, 1);
@@ -168,14 +161,14 @@ export function useSectionSnap() {
         }
       } else {
         // 1. Coming up from below #lab -> land squarely on Prototypes & R&D
-        if (y > labTop + 80 && y + normalizedDelta < labTop) {
+        if (y > labTop + 120 && y + normalizedDelta < labTop) {
           e.preventDefault();
           snapScrollTo(labTop, -1);
           return;
         }
 
         // 2. Prototypes & R&D -> About & Capabilities
-        const atLabView = y > aboutTop + 6 && y <= labTop + 80;
+        const atLabView = y > aboutTop + 6 && y <= labTop + 120;
         if (atLabView) {
           e.preventDefault();
           snapScrollTo(aboutTop, -1);
@@ -183,7 +176,7 @@ export function useSectionSnap() {
         }
 
         // 3. About & Capabilities -> Selected Work End
-        const atAboutView = y > projectsEndY + 6 && y <= aboutTop + 80;
+        const atAboutView = y > projectsEndY + 6 && y <= aboutTop + 120;
         if (atAboutView) {
           e.preventDefault();
           snapScrollTo(projectsEndY, -1);
