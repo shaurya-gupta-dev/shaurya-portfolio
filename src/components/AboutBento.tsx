@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, Copy, ExternalLink, Github, Linkedin } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -13,6 +13,8 @@ import {
 } from "@/data/profile";
 
 const AboutBento = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [activeCategoryId, setActiveCategoryId] = useState(
     skillCategories[0]?.id ?? "ai-llm"
@@ -20,6 +22,179 @@ const AboutBento = () => {
 
   const activeCategory =
     skillCategories.find((c) => c.id === activeCategoryId) ?? skillCategories[0];
+
+  // Deterministic whole-section transition between Selected Work end and About & Capabilities
+  useEffect(() => {
+    let isAnimating = false;
+    let rafId = 0;
+    let lockUntil = 0;
+    let inertiaGapTimer = 0;
+    let touchStartY: number | null = null;
+    let touchStartScrollY = 0;
+
+    const getBoundaries = () => {
+      const projectsEl = document.getElementById("projects");
+      const aboutEl = sectionRef.current;
+      if (!projectsEl || !aboutEl) return null;
+
+      const y = window.scrollY;
+      const projectsTop = projectsEl.getBoundingClientRect().top + y;
+      const projectsEndY = Math.max(
+        projectsTop,
+        projectsTop + projectsEl.offsetHeight - window.innerHeight
+      );
+      const aboutTop = aboutEl.getBoundingClientRect().top + y;
+
+      if (aboutTop - projectsEndY < 80) return null;
+      return { projectsTop, projectsEndY, aboutTop };
+    };
+
+    const releaseInertiaSoon = () => {
+      window.clearTimeout(inertiaGapTimer);
+      inertiaGapTimer = window.setTimeout(() => {
+        lockUntil = 0;
+      }, 150);
+    };
+
+    const snapScrollTo = (targetY: number) => {
+      window.cancelAnimationFrame(rafId);
+      const startY = window.scrollY;
+      const distance = targetY - startY;
+
+      if (Math.abs(distance) < 2 || prefersReducedMotion) {
+        window.scrollTo({ top: targetY, behavior: "instant" as ScrollBehavior });
+        isAnimating = false;
+        lockUntil = Date.now() + 260;
+        return;
+      }
+
+      isAnimating = true;
+      lockUntil = Date.now() + 850;
+      const duration = 560;
+      const startTime = performance.now();
+
+      const easeInOutCubic = (t: number) =>
+        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+      const tick = (now: number) => {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const eased = easeInOutCubic(t);
+        window.scrollTo({
+          top: startY + distance * eased,
+          behavior: "instant" as ScrollBehavior,
+        });
+
+        if (t < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          isAnimating = false;
+          lockUntil = Math.min(lockUntil, Date.now() + 320);
+          releaseInertiaSoon();
+        }
+      };
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 0.5) return;
+
+      // Absorb active snap animation + trailing trackpad inertia so one scroll stops cleanly on target
+      if (isAnimating || Date.now() < lockUntil) {
+        e.preventDefault();
+        if (!isAnimating) {
+          releaseInertiaSoon();
+        }
+        return;
+      }
+
+      const bounds = getBoundaries();
+      if (!bounds) return;
+
+      const { projectsTop, projectsEndY, aboutTop } = bounds;
+      const y = window.scrollY;
+      const normalizedDelta =
+        e.deltaMode === 1
+          ? e.deltaY * 32
+          : e.deltaMode === 2
+            ? e.deltaY * window.innerHeight
+            : e.deltaY;
+
+      // Scrolling DOWN from Selected Work end -> snap whole screen to About & Capabilities
+      if (normalizedDelta > 0) {
+        const atWorkEnd = y >= projectsEndY - 14 && y < aboutTop - 6;
+        const crossingWorkEnd =
+          y >= projectsTop &&
+          y < projectsEndY - 14 &&
+          y + normalizedDelta >= projectsEndY + 1;
+
+        if (atWorkEnd || crossingWorkEnd) {
+          e.preventDefault();
+          snapScrollTo(aboutTop);
+          return;
+        }
+      }
+
+      // Scrolling UP from About & Capabilities -> snap whole screen back to Selected Work end
+      if (normalizedDelta < 0) {
+        const atAboutView = y > projectsEndY + 6 && y <= aboutTop + 72;
+        const bigFlickCrossingBack =
+          y > aboutTop + 72 && y + normalizedDelta < aboutTop - 16;
+
+        if (atAboutView || bigFlickCrossingBack) {
+          e.preventDefault();
+          snapScrollTo(projectsEndY);
+        }
+      }
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      touchStartY = e.touches[0].clientY;
+      touchStartScrollY = window.scrollY;
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (touchStartY === null || e.changedTouches.length === 0) return;
+      const deltaY = touchStartY - e.changedTouches[0].clientY; // positive = scrolling down
+      touchStartY = null;
+
+      if (isAnimating || Date.now() < lockUntil) return;
+      const bounds = getBoundaries();
+      if (!bounds) return;
+
+      const { projectsEndY, aboutTop } = bounds;
+      const y = window.scrollY;
+      const inTransitionBand = y > projectsEndY + 8 && y < aboutTop - 8;
+
+      if (
+        (deltaY > 18 &&
+          (inTransitionBand ||
+            (touchStartScrollY >= projectsEndY - 24 && y >= projectsEndY - 4 && y < aboutTop - 6)))
+      ) {
+        snapScrollTo(aboutTop);
+      } else if (
+        (deltaY < -18 &&
+          (inTransitionBand ||
+            (touchStartScrollY <= aboutTop + 72 && y <= aboutTop + 60 && y > projectsEndY + 6)))
+      ) {
+        snapScrollTo(projectsEndY);
+      }
+    };
+
+    window.addEventListener("wheel", handleWheel, { passive: false });
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(inertiaGapTimer);
+      window.removeEventListener("wheel", handleWheel);
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchend", handleTouchEnd);
+    };
+  }, [prefersReducedMotion]);
 
   const handleCopyEmail = async () => {
     try {
@@ -34,8 +209,9 @@ const AboutBento = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="about"
-      className="relative bg-black min-h-[100dvh] flex flex-col justify-center pt-16 sm:pt-20 pb-20 sm:pb-24 cv-auto"
+      className="relative bg-black min-h-[100dvh] flex flex-col justify-center pt-16 sm:pt-20 pb-20 sm:pb-24 scroll-mt-0"
     >
       <div className="container-custom">
         {/* Editorial Section Header */}

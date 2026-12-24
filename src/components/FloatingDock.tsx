@@ -104,9 +104,9 @@ export const FloatingDock = ({ onOpenCommand, onOpenContact }: FloatingDockProps
         { id: "blog", dockId: "writing" },
         { id: "journey", dockId: "lab" },
         { id: "lab", dockId: "lab" },
-        { id: "projects", dockId: "projects" },
         { id: "skills", dockId: "skills" },
         { id: "about", dockId: "skills" },
+        { id: "projects", dockId: "projects" },
       ];
 
       if (y < 140) {
