@@ -416,21 +416,21 @@ const AboutBento = () => {
                               )
                             }
                             aria-pressed={isTapped}
-                            className="group relative h-[66px] w-full text-left [perspective:900px] focus:outline-none"
+                            className="group/skill relative h-[66px] w-full text-left [perspective:900px] focus:outline-none"
                           >
                             {/* Horizontal centerline axle pins */}
                             <span
                               aria-hidden="true"
-                              className="pointer-events-none absolute -left-[2px] top-1/2 -translate-y-1/2 z-20 h-2 w-[3px] rounded-full bg-white/20 group-hover:bg-white/70 transition-colors"
+                              className="pointer-events-none absolute -left-[2px] top-1/2 -translate-y-1/2 z-20 h-2 w-[3px] rounded-full bg-white/20 group-hover/skill:bg-white/75 transition-colors"
                             />
                             <span
                               aria-hidden="true"
-                              className="pointer-events-none absolute -right-[2px] top-1/2 -translate-y-1/2 z-20 h-2 w-[3px] rounded-full bg-white/20 group-hover:bg-white/70 transition-colors"
+                              className="pointer-events-none absolute -right-[2px] top-1/2 -translate-y-1/2 z-20 h-2 w-[3px] rounded-full bg-white/20 group-hover/skill:bg-white/75 transition-colors"
                             />
 
                             {/* 3D Pivot Container rotating vertically around horizontal center axis */}
                             <div
-                              className={`relative h-full w-full origin-center [transform-style:preserve-3d] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover:[transform:rotateX(180deg)] group-focus-visible:[transform:rotateX(180deg)] ${
+                              className={`relative h-full w-full origin-center [transform-style:preserve-3d] transition-transform duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover/skill:[transform:rotateX(180deg)] group-focus-visible/skill:[transform:rotateX(180deg)] ${
                                 isTapped ? "[transform:rotateX(180deg)]" : ""
                               }`}
                             >
