@@ -11,11 +11,13 @@ import {
   profile,
   skillCategories,
 } from "@/data/profile";
+import { getSkillBackMeta } from "@/components/SkillBackVisual";
 
 const AboutBento = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [flippedSkill, setFlippedSkill] = useState<string | null>(null);
   const [activeCategoryId, setActiveCategoryId] = useState(
     skillCategories[0]?.id ?? "ai-llm"
   );
@@ -69,17 +71,17 @@ const AboutBento = () => {
       }
 
       isAnimating = true;
-      lockUntil = Date.now() + 850;
-      const duration = 560;
+      lockUntil = Date.now() + 980;
+      const duration = 680;
       const startTime = performance.now();
 
-      const easeInOutCubic = (t: number) =>
-        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const easeInOutQuint = (t: number) =>
+        t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
 
       const tick = (now: number) => {
         const elapsed = now - startTime;
         const t = Math.min(1, elapsed / duration);
-        const eased = easeInOutCubic(t);
+        const eased = easeInOutQuint(t);
         window.scrollTo({
           top: startY + distance * eased,
           behavior: "instant" as ScrollBehavior,
@@ -89,7 +91,7 @@ const AboutBento = () => {
           rafId = window.requestAnimationFrame(tick);
         } else {
           isAnimating = false;
-          lockUntil = Math.min(lockUntil, Date.now() + 320);
+          lockUntil = Math.min(lockUntil, Date.now() + 340);
           releaseInertiaSoon();
         }
       };
@@ -350,7 +352,10 @@ const AboutBento = () => {
                           role="tab"
                           aria-selected={isActive}
                           type="button"
-                          onClick={() => setActiveCategoryId(category.id)}
+                          onClick={() => {
+                            setActiveCategoryId(category.id);
+                            setFlippedSkill(null);
+                          }}
                           className={`relative px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                             isActive
                               ? "text-black"
@@ -398,26 +403,75 @@ const AboutBento = () => {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {activeCategory.items.map((skill, idx) => (
-                        <div
-                          key={skill.name}
-                          className="group rounded-xl border border-white/[0.08] bg-black/65 hover:bg-white/[0.04] hover:border-white/25 px-3.5 py-2.5 transition-colors duration-200"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <span className="text-[13px] font-medium text-white leading-snug">
-                              {skill.name}
-                            </span>
-                            <span className="mono text-[10px] text-zinc-600 group-hover:text-zinc-300 transition-colors shrink-0 pt-0.5">
-                              {String(idx + 1).padStart(2, "0")}
-                            </span>
-                          </div>
-                          {skill.note && (
-                            <span className="block text-[11px] text-zinc-500 mt-0.5 leading-snug">
-                              {skill.note}
-                            </span>
-                          )}
-                        </div>
-                      ))}
+                      {activeCategory.items.map((skill, idx) => {
+                        const back = getSkillBackMeta(skill.name);
+                        const isTapped = flippedSkill === skill.name;
+                        return (
+                          <button
+                            key={skill.name}
+                            type="button"
+                            onClick={() =>
+                              setFlippedSkill((prev) =>
+                                prev === skill.name ? null : skill.name
+                              )
+                            }
+                            aria-pressed={isTapped}
+                            className="group relative h-[66px] w-full text-left [perspective:900px] focus:outline-none"
+                          >
+                            {/* Horizontal centerline axle pins */}
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute -left-[2px] top-1/2 -translate-y-1/2 z-20 h-2 w-[3px] rounded-full bg-white/20 group-hover:bg-white/70 transition-colors"
+                            />
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute -right-[2px] top-1/2 -translate-y-1/2 z-20 h-2 w-[3px] rounded-full bg-white/20 group-hover:bg-white/70 transition-colors"
+                            />
+
+                            {/* 3D Pivot Container rotating vertically around horizontal center axis */}
+                            <div
+                              className={`relative h-full w-full origin-center [transform-style:preserve-3d] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover:[transform:rotateX(180deg)] group-focus-visible:[transform:rotateX(180deg)] ${
+                                isTapped ? "[transform:rotateX(180deg)]" : ""
+                              }`}
+                            >
+                              {/* Front Face */}
+                              <div className="absolute inset-0 rounded-xl overflow-hidden [backface-visibility:hidden] border border-white/[0.08] bg-black/70 px-3.5 py-2.5 flex flex-col justify-center">
+                                <div className="flex items-start justify-between gap-2">
+                                  <span className="text-[13px] font-medium text-white leading-snug truncate">
+                                    {skill.name}
+                                  </span>
+                                  <span className="mono text-[10px] text-zinc-600 shrink-0 pt-0.5">
+                                    {String(idx + 1).padStart(2, "0")}
+                                  </span>
+                                </div>
+                                {skill.note && (
+                                  <span className="block text-[11px] text-zinc-500 mt-0.5 leading-snug truncate">
+                                    {skill.note}
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Back Face (Monochrome Logo / Technical Diagram) */}
+                              <div className="absolute inset-0 rounded-xl overflow-hidden [backface-visibility:hidden] [transform:rotateX(180deg)] border border-white/25 bg-[#0a0a0d] px-3.5 py-2 flex items-center justify-between gap-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  {back.diagram}
+                                  <div className="min-w-0">
+                                    <div className="mono text-[10px] uppercase tracking-[0.18em] text-zinc-200 leading-tight">
+                                      {back.tag}
+                                    </div>
+                                    <div className="text-[11px] text-zinc-400 truncate mt-0.5">
+                                      {back.caption}
+                                    </div>
+                                  </div>
+                                </div>
+                                <span className="mono text-[10px] text-zinc-500 shrink-0">
+                                  {String(idx + 1).padStart(2, "0")}
+                                </span>
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </motion.div>
                 </AnimatePresence>
