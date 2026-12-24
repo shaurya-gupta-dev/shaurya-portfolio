@@ -184,7 +184,7 @@ const SupportingAndRoadmap = () => {
   return (
     <section
       id="lab"
-      className="relative bg-black min-h-[100dvh] flex flex-col justify-center pt-16 sm:pt-20 pb-20 sm:pb-24 scroll-mt-0 cv-auto"
+      className="relative bg-black min-h-[100dvh] flex flex-col justify-center pt-16 sm:pt-20 pb-20 sm:pb-24 scroll-mt-0"
     >
       <div className="container-custom">
         {/* Editorial Section Header */}

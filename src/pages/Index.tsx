@@ -5,6 +5,7 @@ import SupportingAndRoadmap from "@/components/SupportingAndRoadmap";
 import Journey from "@/components/Journey";
 import Blog from "@/components/Blog";
 import { Footer } from "@/components/Footer";
+import { useSectionSnap } from "@/hooks/useSectionSnap";
 
 interface IndexProps {
   onOpenContact: (topic?: string) => void;
@@ -14,6 +15,8 @@ interface IndexProps {
 }
 
 const Index = ({ onOpenContact, onOpenCommand }: IndexProps) => {
+  useSectionSnap();
+
   return (
     <div className="min-h-screen bg-black text-foreground">
       <main>
