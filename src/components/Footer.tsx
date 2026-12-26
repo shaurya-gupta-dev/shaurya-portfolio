@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  AnimatePresence,
   motion,
   useAnimationControls,
   useInView,
@@ -89,6 +90,70 @@ const formatIndiaTime = () => {
   }
 };
 
+const CuteSmileFace = ({ reducedMotion }: { reducedMotion: boolean | null }) => (
+  <motion.span
+    className="inline-flex items-center justify-center gap-1.5 text-white"
+    initial={reducedMotion ? false : { opacity: 0, scale: 0.72, y: 5 }}
+    animate={
+      reducedMotion
+        ? { opacity: 1, scale: 1, y: 0 }
+        : {
+            opacity: 1,
+            scale: [0.78, 1.14, 1],
+            y: 0,
+            rotate: [0, -6, 5, 0],
+          }
+    }
+    exit={reducedMotion ? undefined : { opacity: 0, scale: 0.75, y: -4 }}
+    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+  >
+    <motion.svg
+      width="24"
+      height="20"
+      viewBox="0 0 26 22"
+      fill="none"
+      aria-hidden="true"
+      animate={
+        reducedMotion
+          ? undefined
+          : { y: [0, -1.5, 0], rotate: [-2, 2, -2] }
+      }
+      transition={{
+        duration: 1.6,
+        repeat: Infinity,
+        ease: "easeInOut",
+      }}
+      className="shrink-0"
+    >
+      {/* Cute happy arch eyes (^ ^) */}
+      <path
+        d="M5.5 9.2Q8.2 6.2 10.9 9.2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M15.1 9.2Q17.8 6.2 20.5 9.2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      {/* Rosy monochrome cheek blush dots */}
+      <circle cx="5.4" cy="12.6" r="1.45" fill="currentColor" fillOpacity="0.32" />
+      <circle cx="20.6" cy="12.6" r="1.45" fill="currentColor" fillOpacity="0.32" />
+      {/* Warm happy smile */}
+      <path
+        d="M8.6 13.6Q13 18.2 17.4 13.6"
+        stroke="currentColor"
+        strokeWidth="1.85"
+        strokeLinecap="round"
+      />
+      {/* Tiny joyful twinkle dot */}
+      <circle cx="23.5" cy="4.2" r="1" fill="currentColor" fillOpacity="0.75" />
+    </motion.svg>
+  </motion.span>
+);
+
 export const Footer = ({ onOpenContact }: FooterProps) => {
   const footerRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -100,6 +165,7 @@ export const Footer = ({ onOpenContact }: FooterProps) => {
   const [selectedTopic, setSelectedTopic] = useState<string>(QUICK_TOPICS[0]);
   const [indiaTime, setIndiaTime] = useState<string>(() => formatIndiaTime());
   const [popTick, setPopTick] = useState(0);
+  const [isTopHovered, setIsTopHovered] = useState(false);
 
   // Scroll-linked subtle horizontal drift on the editorial watermark
   const { scrollYProgress } = useScroll({
@@ -416,22 +482,64 @@ export const Footer = ({ onOpenContact }: FooterProps) => {
                 />
               )}
 
-              <motion.button
-                type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                animate={popControls}
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.96 }}
-                className="group relative inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#0b0b0e] hover:bg-white hover:text-black px-3.5 py-1.5 mono text-[11px] sm:text-xs text-zinc-200 transition-colors"
+              <motion.div
+                whileHover={prefersReducedMotion ? undefined : { scale: 1.05 }}
+                className="inline-flex"
               >
-                <span>Back to top</span>
-                <motion.span
-                  animate={arrowControls}
-                  className="inline-flex"
+                <motion.button
+                  type="button"
+                  aria-label="Back to top"
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  onMouseEnter={() => setIsTopHovered(true)}
+                  onMouseLeave={() => setIsTopHovered(false)}
+                  animate={popControls}
+                  whileTap={{ scale: 0.96 }}
+                  className="group relative grid place-items-center rounded-full border border-white/20 bg-[#0b0b0e] hover:border-white/60 hover:bg-[#111115] hover:shadow-[0_0_24px_rgba(255,255,255,0.16)] px-3.5 py-1.5 mono text-[11px] sm:text-xs text-zinc-200 transition-colors"
                 >
-                  <ArrowUp size={12} />
-                </motion.span>
-              </motion.button>
+                  {/* Invisible spacer preserves exact resting pill width during hover swap */}
+                  <span
+                    aria-hidden="true"
+                    className="col-start-1 row-start-1 inline-flex items-center gap-1.5 opacity-0 pointer-events-none select-none"
+                  >
+                    <span>Back to top</span>
+                    <ArrowUp size={12} />
+                  </span>
+
+                  <AnimatePresence mode="wait" initial={false}>
+                    {isTopHovered ? (
+                      <span
+                        key="smile"
+                        className="col-start-1 row-start-1 inline-flex items-center justify-center"
+                      >
+                        <CuteSmileFace reducedMotion={prefersReducedMotion} />
+                      </span>
+                    ) : (
+                      <motion.span
+                        key="label"
+                        initial={
+                          prefersReducedMotion ? false : { opacity: 0, y: 4 }
+                        }
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={
+                          prefersReducedMotion
+                            ? undefined
+                            : { opacity: 0, y: -4 }
+                        }
+                        transition={{ duration: 0.16 }}
+                        className="col-start-1 row-start-1 inline-flex items-center gap-1.5"
+                      >
+                        <span>Back to top</span>
+                        <motion.span
+                          animate={arrowControls}
+                          className="inline-flex"
+                        >
+                          <ArrowUp size={12} />
+                        </motion.span>
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </motion.button>
+              </motion.div>
             </div>
           </div>
         </div>
