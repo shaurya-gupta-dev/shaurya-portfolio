@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from "react";
 import { useParams, Link, Navigate, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Check,
   Copy,
+  FlaskConical,
   Github,
   Layers,
   MessageSquare,
@@ -16,7 +17,11 @@ import {
 import { getProjectBySlug, projects, type Project } from "@/data/projects";
 import { ArchitectureDiagram } from "@/components/lab/ArchitectureDiagram";
 import { ProjectPlayground } from "@/components/lab/ProjectPlayground";
-import { MagneticButton, SpotlightCard } from "@/components/lab/MotionPrimitives";
+import {
+  MagneticButton,
+  ScrollProgressRail,
+  SpotlightCard,
+} from "@/components/lab/MotionPrimitives";
 import { Footer } from "@/components/Footer";
 
 interface ProjectDetailProps {
@@ -28,9 +33,9 @@ const formatTier = (tier: Project["tier"]) => {
     case "flagship":
       return "Flagship System";
     case "supporting":
-      return "Supporting Build";
+      return "Demo Build";
     case "roadmap":
-      return "R&D Pipeline";
+      return "R&D Next";
   }
 };
 
@@ -39,11 +44,11 @@ const statusBadgeClass = (status: Project["status"]) => {
     case "Flagship":
       return "bg-white text-black border-white font-semibold";
     case "Active Architecture":
-      return "bg-white/10 text-white border-white/30";
+      return "bg-white/[0.12] text-white border-white/40 font-medium";
     case "Supporting Build":
-      return "bg-white/[0.04] text-zinc-300 border-white/15";
+      return "bg-white/[0.04] text-zinc-200 border-white/15";
     case "R&D Next":
-      return "bg-transparent text-zinc-400 border-dashed border-white/20";
+      return "bg-transparent text-zinc-300 border-dashed border-white/25";
   }
 };
 
@@ -61,7 +66,7 @@ const InlineCodeBlock = ({ language, code }: { language: string; code: string })
   };
 
   return (
-    <div className="my-6 rounded-xl border border-white/10 bg-[#070708] overflow-hidden">
+    <div className="my-6 rounded-xl border border-white/10 bg-black overflow-hidden">
       <div className="flex items-center justify-between px-4 py-2 border-b border-white/[0.08] bg-white/[0.02]">
         <span className="mono text-[11px] uppercase tracking-wider text-zinc-400">
           {language || "code"}
@@ -157,7 +162,7 @@ const renderMarkdown = (content: string) => {
     const flushPara = () => {
       if (paraLines.length === 0) return;
       elements.push(
-        <p key={`p-${keyCounter++}`} className="text-zinc-400 leading-relaxed my-4">
+        <p key={`p-${keyCounter++}`} className="text-zinc-400 leading-[1.75] my-4">
           {renderInline(paraLines.join(" "))}
         </p>
       );
@@ -235,7 +240,7 @@ const renderMarkdown = (content: string) => {
         elements.push(
           <h2
             key={`h2-${keyCounter++}`}
-            className="text-2xl font-bold tracking-tight mt-10 mb-4 text-white flex items-center gap-2.5"
+            className="text-2xl font-semibold tracking-tight mt-10 mb-4 text-white flex items-center gap-2.5"
           >
             <span className="inline-block w-1.5 h-5 rounded-full bg-white" />
             <span>{line.replace(/^##\s+/, "")}</span>
@@ -304,9 +309,104 @@ const renderMarkdown = (content: string) => {
   return elements;
 };
 
+const BlueprintHeroBanner = ({ project }: { project: Project }) => {
+  const isRoadmap = project.tier === "roadmap";
+
+  return (
+    <div
+      className="mt-7 relative rounded-2xl border border-white/[0.1] bg-[#060607] p-5 sm:p-7 overflow-hidden"
+      style={{
+        backgroundImage:
+          "radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)",
+        backgroundSize: "16px 16px",
+      }}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/75 via-transparent to-black/85"
+      />
+
+      <div className="relative z-10 space-y-5">
+        {/* Top Telemetry Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
+          <div className="flex items-center gap-3">
+            <span className="mono text-[11px] uppercase tracking-[0.22em] text-zinc-300">
+              SPEC // {project.id}
+            </span>
+            <span className="text-white/20" aria-hidden="true">
+              ·
+            </span>
+            <span className="mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
+              Architectural Blueprint
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div aria-hidden="true" className="hidden sm:flex items-center gap-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
+              <span className="h-px w-4 bg-white/20" />
+              <span className="h-1.5 w-1.5 rounded-full bg-white/65" />
+              <span className="h-px w-4 bg-white/20" />
+              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+            </div>
+
+            <span
+              className={`mono text-[10px] uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1.5 ${
+                isRoadmap
+                  ? "border-dashed border-white/25 bg-black/80 text-zinc-300"
+                  : "border-white/15 bg-black/80 text-zinc-200"
+              }`}
+            >
+              {isRoadmap ? <Sparkles size={10} /> : <FlaskConical size={10} />}
+              <span>{isRoadmap ? "R&D Spec" : "Case Study"}</span>
+            </span>
+          </div>
+        </div>
+
+        {/* 4-Cell Telemetry Overview */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="rounded-xl border border-white/[0.09] bg-black/85 px-4 py-3">
+            <span className="mono text-[10px] uppercase tracking-[0.2em] text-zinc-500 block mb-1">
+              01 · Classification
+            </span>
+            <span className="text-sm font-medium text-white">
+              {formatTier(project.tier)}
+            </span>
+          </div>
+          <div className="rounded-xl border border-white/[0.09] bg-black/85 px-4 py-3">
+            <span className="mono text-[10px] uppercase tracking-[0.2em] text-zinc-500 block mb-1">
+              02 · Timeline
+            </span>
+            <span className="text-sm font-medium text-white tabular-nums">
+              {project.year}
+            </span>
+          </div>
+          <div className="rounded-xl border border-white/[0.09] bg-black/85 px-4 py-3">
+            <span className="mono text-[10px] uppercase tracking-[0.2em] text-zinc-500 block mb-1">
+              03 · Focus
+            </span>
+            <span className="text-sm font-medium text-zinc-200 truncate block">
+              {project.showcases.slice(0, 2).join(" · ")}
+            </span>
+          </div>
+          <div className="rounded-xl border border-white/[0.09] bg-black/85 px-4 py-3">
+            <span className="mono text-[10px] uppercase tracking-[0.2em] text-zinc-500 block mb-1">
+              04 · Stack
+            </span>
+            <span className="text-sm font-medium text-zinc-200 truncate block">
+              {project.tech.slice(0, 2).join(" · ")}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const prefersReducedMotion = useReducedMotion();
   const project = slug ? getProjectBySlug(slug) : undefined;
 
   if (!project) {
@@ -327,62 +427,116 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
 
   return (
     <div className="min-h-screen bg-black text-foreground flex flex-col">
+      <ScrollProgressRail />
+
       <main className="flex-1 pt-24 md:pt-28 pb-24">
         <article className="container-custom">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          {/* Top Coordinate Strip */}
+          <div className="mb-8 pb-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3 mono text-[11px] uppercase tracking-[0.18em]">
             <Link
               to="/projects"
-              className="inline-flex items-center gap-2 mono text-xs text-zinc-400 hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition-colors"
             >
               <ArrowLeft size={14} />
-              All projects
+              <span>All projects</span>
             </Link>
-            <span className="mono text-xs text-zinc-500">
-              ~/projects/{project.slug}
-            </span>
+
+            <div className="flex items-center gap-3 sm:gap-4">
+              <span className="text-zinc-500 lowercase tracking-[0.08em]">
+                ~/projects/{project.slug}
+              </span>
+              <span className="text-white/20" aria-hidden="true">
+                |
+              </span>
+              <span className="text-zinc-200 tabular-nums">
+                SYSTEM {project.id} / {String(projects.length).padStart(2, "0")}
+              </span>
+            </div>
           </div>
 
+          {/* Elevated Hero Masthead */}
           <motion.header
-            initial={{ opacity: 0, y: 18 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-10 pb-8 border-b border-white/[0.09]"
+            className="mb-10 pb-10 border-b border-white/[0.09]"
           >
-            <div className="flex flex-wrap items-center gap-2.5 mb-4">
-              <span className="mono text-xs text-white">{project.id}</span>
-              <span className="mono text-xs text-zinc-600">·</span>
-              <span className="mono text-xs text-zinc-400">{project.year}</span>
-              <span
-                className={`mono text-[11px] px-2.5 py-0.5 rounded-full border ${statusBadgeClass(
-                  project.status
-                )}`}
-              >
-                {project.status}
-              </span>
-              {project.priority && (
-                <span className="mono text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-white border border-white/20 inline-flex items-center gap-1">
-                  <Sparkles size={11} />
-                  {project.priority}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div className="space-y-4 max-w-4xl">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="mono text-xs text-zinc-400 tabular-nums">
+                    {project.id}
+                  </span>
+                  <span className="mono text-xs text-zinc-600">·</span>
+                  <span className="mono text-xs text-zinc-400 tabular-nums">
+                    {project.year}
+                  </span>
+                  <span
+                    className={`mono text-[11px] px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1.5 ${statusBadgeClass(
+                      project.status
+                    )}`}
+                  >
+                    {project.status === "Active Architecture" && (
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full bg-white"
+                      />
+                    )}
+                    {project.status}
+                  </span>
+                  {project.priority && (
+                    <span className="mono text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-white border border-white/20 inline-flex items-center gap-1">
+                      <Sparkles size={11} />
+                      {project.priority}
+                    </span>
+                  )}
+                </div>
+
+                <div>
+                  <h1 className="text-3xl sm:text-5xl lg:text-[3.35rem] font-semibold tracking-[-0.035em] leading-[1.03] text-white mb-2.5">
+                    {project.title}
+                  </h1>
+                  <p className="serif-italic text-xl sm:text-2xl text-zinc-200 tracking-[-0.01em] mb-3">
+                    {project.subtitle}
+                  </p>
+                  <p className="text-base md:text-lg text-zinc-400 max-w-3xl leading-relaxed">
+                    {project.description}
+                  </p>
+                </div>
+              </div>
+
+              <div className="hidden md:flex flex-col items-end shrink-0 select-none">
+                <span className="mono text-[10px] uppercase tracking-[0.22em] text-zinc-500 mb-1">
+                  Index
                 </span>
-              )}
+                <span className="serif-italic text-6xl lg:text-7xl leading-none text-zinc-500">
+                  {project.id}
+                </span>
+              </div>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-3">
-              {project.title}
-            </h1>
-            <p className="mono text-sm text-zinc-300 mb-3">{project.subtitle}</p>
-            <p className="text-base md:text-lg text-zinc-400 max-w-3xl leading-relaxed">
-              {project.description}
-            </p>
-
-            {project.image && (
-              <div className="mt-6 overflow-hidden rounded-2xl border border-white/[0.1] bg-[#060607] aspect-[16/9] max-h-[380px] w-full">
+            {project.image ? (
+              <div className="mt-7 relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#060607] aspect-[16/9] max-h-[420px] w-full">
                 <img
                   src={project.image}
                   alt={project.title}
                   className="h-full w-full object-cover"
                 />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/90 via-black/45 to-transparent"
+                />
+                <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
+                  <span className="mono text-[11px] uppercase tracking-[0.2em] text-zinc-200">
+                    {project.id} // {project.title}
+                  </span>
+                  <span className="mono text-[10px] uppercase tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-black/85 border border-white/15 text-zinc-300">
+                    {formatTier(project.tier)}
+                  </span>
+                </div>
               </div>
+            ) : (
+              <BlueprintHeroBanner project={project} />
             )}
           </motion.header>
 
@@ -390,122 +544,141 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
           <div className="grid lg:grid-cols-12 gap-10 items-start">
             {/* Sticky Left Metadata Rail */}
             <motion.aside
-              initial={{ opacity: 0, y: 16 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.08 }}
-              className="lg:col-span-4 lg:sticky lg:top-28 space-y-5"
+              className="lg:col-span-4 lg:sticky lg:top-24 space-y-5"
             >
-              <div className="minimal-card rounded-2xl p-6 space-y-6">
-                <div className="grid grid-cols-2 gap-4 pb-5 border-b border-white/[0.08]">
-                  <div>
-                    <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-1">
-                      Year
-                    </span>
-                    <span className="text-sm font-medium text-white">{project.year}</span>
+              <SpotlightCard className="rounded-2xl bg-[#060607] p-6">
+                <div className="space-y-6">
+                  {/* Vertical White Accent Rule + Telemetry Grid */}
+                  <div className="relative pl-4 border-l-2 border-white/85 pb-5 border-b border-b-white/[0.08]">
+                    <div className="mono text-[10px] uppercase tracking-[0.22em] text-zinc-400 mb-3">
+                      SYSTEM // METADATA
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-1">
+                          Year
+                        </span>
+                        <span className="text-sm font-medium text-white tabular-nums">
+                          {project.year}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-1">
+                          Tier
+                        </span>
+                        <span className="text-sm font-medium text-white">
+                          {formatTier(project.tier)}
+                        </span>
+                      </div>
+                      <div className="col-span-2">
+                        <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-1">
+                          Status
+                        </span>
+                        <span className="text-sm font-medium text-white inline-flex items-center gap-2">
+                          {project.status === "Active Architecture" && (
+                            <span
+                              aria-hidden="true"
+                              className="h-1.5 w-1.5 rounded-full bg-white"
+                            />
+                          )}
+                          {project.status}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-1">
-                      Tier
-                    </span>
-                    <span className="text-sm font-medium text-white">
-                      {formatTier(project.tier)}
-                    </span>
-                  </div>
-                  <div className="col-span-2">
-                    <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-1">
-                      Status
-                    </span>
-                    <span className="text-sm font-medium text-white">{project.status}</span>
-                  </div>
-                </div>
 
-                {project.showcases.length > 0 && (
-                  <div className="pb-5 border-b border-white/[0.08]">
-                    <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-3">
-                      Core Capabilities
-                    </span>
-                    <ul className="space-y-2">
-                      {project.showcases.map((item) => (
-                        <li
-                          key={item}
-                          className="text-xs sm:text-sm text-zinc-300 flex items-start gap-2"
-                        >
-                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-white shrink-0" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                <div>
-                  <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-3">
-                    Tech Stack
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.tech.map((t) => (
-                      <span
-                        key={t}
-                        className="mono text-[11px] text-zinc-200 bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-full"
-                      >
-                        {t}
+                  {project.showcases.length > 0 && (
+                    <div className="pb-5 border-b border-white/[0.08]">
+                      <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-3">
+                        Core Capabilities
                       </span>
-                    ))}
+                      <ul className="space-y-2">
+                        {project.showcases.map((item) => (
+                          <li
+                            key={item}
+                            className="text-xs sm:text-sm text-zinc-300 flex items-start gap-2"
+                          >
+                            <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-white shrink-0" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div>
+                    <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 block mb-3">
+                      Tech Stack
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.tech.map((t) => (
+                        <span
+                          key={t}
+                          className="mono text-[11px] text-zinc-200 bg-black/60 border border-white/10 px-2.5 py-1 rounded-full"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-2 space-y-2.5">
+                    <MagneticButton className="w-full">
+                      <button
+                        type="button"
+                        onClick={handleDiscuss}
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition-colors"
+                      >
+                        <MessageSquare size={15} />
+                        Discuss this project
+                      </button>
+                    </MagneticButton>
+
+                    <div className="flex flex-wrap gap-2">
+                      {project.github && (
+                        <a
+                          href={project.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-full border border-white/15 hover:border-white/40 hover:text-white transition-colors text-xs sm:text-sm text-zinc-300"
+                        >
+                          <Github size={15} />
+                          Source
+                        </a>
+                      )}
+                      {project.demo && (
+                        <a
+                          href={project.demo}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-full border border-white/15 hover:border-white/40 hover:text-white transition-colors text-xs sm:text-sm text-zinc-300"
+                        >
+                          Live Demo
+                          <ArrowUpRight size={15} />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
-
-                <div className="pt-2 space-y-2.5">
-                  <MagneticButton className="w-full">
-                    <button
-                      type="button"
-                      onClick={handleDiscuss}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition-colors"
-                    >
-                      <MessageSquare size={15} />
-                      Discuss this project
-                    </button>
-                  </MagneticButton>
-
-                  <div className="flex flex-wrap gap-2">
-                    {project.github && (
-                      <a
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-full border border-white/15 hover:border-white/40 hover:text-white transition-colors text-xs sm:text-sm text-zinc-300"
-                      >
-                        <Github size={15} />
-                        Source
-                      </a>
-                    )}
-                    {project.demo && (
-                      <a
-                        href={project.demo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-full border border-white/15 hover:border-white/40 hover:text-white transition-colors text-xs sm:text-sm text-zinc-300"
-                      >
-                        Live Demo
-                        <ArrowUpRight size={15} />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
+              </SpotlightCard>
             </motion.aside>
 
             {/* Right Column: Architecture + Case Study + Optional Simulator */}
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.14 }}
               className="lg:col-span-8 space-y-10 min-w-0"
             >
               {project.architecture && (
                 <section className="space-y-3">
-                  <div className="flex items-center gap-2 mono text-xs uppercase tracking-widest text-zinc-300">
+                  <div className="flex items-center gap-2 mono text-[11px] uppercase tracking-[0.22em] text-zinc-300">
+                    <span className="h-1 w-1 rounded-full bg-white" aria-hidden="true" />
                     <Layers size={13} />
-                    <span>System Topology // Architecture</span>
+                    <span>TOPOLOGY // SYSTEM ARCHITECTURE</span>
                   </div>
                   <ArchitectureDiagram
                     nodes={project.architecture.nodes}
@@ -515,18 +688,27 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
                 </section>
               )}
 
-              <section className="minimal-card rounded-2xl p-6 md:p-8">
-                <div className="mono text-[11px] uppercase tracking-widest text-zinc-500 mb-4">
-                  Engineering Case Study
-                </div>
-                <div className="max-w-none">{renderMarkdown(project.longDescription)}</div>
-              </section>
+              <SpotlightCard className="rounded-2xl bg-[#060607] p-6 md:p-8">
+                <section>
+                  <div className="flex items-center justify-between gap-3 pb-4 mb-2 border-b border-white/[0.08]">
+                    <div className="inline-flex items-center gap-2 mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
+                      <span className="h-1 w-1 rounded-full bg-white" aria-hidden="true" />
+                      <span>ENGINEERING // CASE STUDY</span>
+                    </div>
+                    <span className="mono text-[11px] text-zinc-500 tabular-nums">
+                      DOC #{project.id}
+                    </span>
+                  </div>
+                  <div className="max-w-none">{renderMarkdown(project.longDescription)}</div>
+                </section>
+              </SpotlightCard>
 
               {project.playgroundType && (
                 <section className="space-y-3">
-                  <div className="flex items-center gap-2 mono text-xs uppercase tracking-widest text-zinc-300">
+                  <div className="flex items-center gap-2 mono text-[11px] uppercase tracking-[0.22em] text-zinc-300">
+                    <span className="h-1 w-1 rounded-full bg-white" aria-hidden="true" />
                     <Terminal size={13} />
-                    <span>Interactive Concept Simulator</span>
+                    <span>SANDBOX // INTERACTIVE CONCEPT SIMULATOR</span>
                   </div>
                   <ProjectPlayground type={project.playgroundType} />
                 </section>
@@ -534,34 +716,48 @@ const ProjectDetail = ({ onOpenContact }: ProjectDetailProps) => {
             </motion.div>
           </div>
 
-          {/* Previous / Next Navigation */}
+          {/* Previous / Next System Navigation */}
           <div className="mt-16 pt-10 border-t border-white/[0.08] grid md:grid-cols-2 gap-4">
             <Link to={`/projects/${prevProject.slug}`} className="group block">
-              <SpotlightCard className="rounded-2xl p-5 h-full">
-                <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 flex items-center gap-1.5 mb-2">
-                  <ArrowLeft size={12} />
-                  Previous System
-                </span>
-                <div className="text-base sm:text-lg font-semibold text-white group-hover:text-zinc-300 transition-colors">
-                  {prevProject.title}
-                </div>
-                <div className="mono text-xs text-zinc-400 mt-1">
-                  {prevProject.subtitle}
+              <SpotlightCard className="rounded-2xl bg-[#060607] p-6 h-full">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <span className="mono text-[11px] uppercase tracking-[0.2em] text-zinc-500 flex items-center gap-1.5 mb-2.5">
+                      <ArrowLeft size={12} />
+                      Previous System
+                    </span>
+                    <div className="text-base sm:text-lg font-semibold text-white group-hover:text-zinc-200 transition-colors">
+                      {prevProject.title}
+                    </div>
+                    <div className="mono text-xs text-zinc-400 mt-1">
+                      {prevProject.subtitle}
+                    </div>
+                  </div>
+                  <span className="serif-italic text-2xl sm:text-3xl leading-none text-zinc-600 group-hover:text-zinc-200 transition-colors shrink-0 select-none">
+                    {prevProject.id}
+                  </span>
                 </div>
               </SpotlightCard>
             </Link>
 
             <Link to={`/projects/${nextProject.slug}`} className="group block">
-              <SpotlightCard className="rounded-2xl p-5 h-full md:text-right">
-                <span className="mono text-[11px] uppercase tracking-wider text-zinc-500 flex items-center md:justify-end gap-1.5 mb-2">
-                  Next System
-                  <ArrowRight size={12} />
-                </span>
-                <div className="text-base sm:text-lg font-semibold text-white group-hover:text-zinc-300 transition-colors">
-                  {nextProject.title}
-                </div>
-                <div className="mono text-xs text-zinc-400 mt-1">
-                  {nextProject.subtitle}
+              <SpotlightCard className="rounded-2xl bg-[#060607] p-6 h-full md:text-right">
+                <div className="flex items-start justify-between gap-4 md:flex-row-reverse">
+                  <div className="min-w-0">
+                    <span className="mono text-[11px] uppercase tracking-[0.2em] text-zinc-500 flex items-center md:justify-end gap-1.5 mb-2.5">
+                      Next System
+                      <ArrowRight size={12} />
+                    </span>
+                    <div className="text-base sm:text-lg font-semibold text-white group-hover:text-zinc-200 transition-colors">
+                      {nextProject.title}
+                    </div>
+                    <div className="mono text-xs text-zinc-400 mt-1">
+                      {nextProject.subtitle}
+                    </div>
+                  </div>
+                  <span className="serif-italic text-2xl sm:text-3xl leading-none text-zinc-600 group-hover:text-zinc-200 transition-colors shrink-0 select-none">
+                    {nextProject.id}
+                  </span>
                 </div>
               </SpotlightCard>
             </Link>

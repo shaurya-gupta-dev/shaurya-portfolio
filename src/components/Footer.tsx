@@ -92,7 +92,7 @@ const formatIndiaTime = () => {
 export const Footer = ({ onOpenContact }: FooterProps) => {
   const footerRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-  const isFooterInView = useInView(footerRef, { amount: 0.22 });
+  const isFooterInView = useInView(footerRef, { amount: 0.2 });
   const popControls = useAnimationControls();
   const arrowControls = useAnimationControls();
 
@@ -101,12 +101,12 @@ export const Footer = ({ onOpenContact }: FooterProps) => {
   const [indiaTime, setIndiaTime] = useState<string>(() => formatIndiaTime());
   const [popTick, setPopTick] = useState(0);
 
-  // Scroll-linked subtle horizontal drift on the giant editorial watermark
+  // Scroll-linked subtle horizontal drift on the editorial watermark
   const { scrollYProgress } = useScroll({
     target: footerRef,
     offset: ["start end", "end end"],
   });
-  const watermarkX = useTransform(scrollYProgress, [0, 1], [-28, 12]);
+  const watermarkX = useTransform(scrollYProgress, [0, 1], [-24, 10]);
 
   // Keep live IST clock fresh
   useEffect(() => {
@@ -171,24 +171,24 @@ export const Footer = ({ onOpenContact }: FooterProps) => {
     <footer
       ref={footerRef}
       id="connect"
-      className="relative bg-black border-t border-white/[0.09] pt-20 sm:pt-24 pb-28 md:pb-32 overflow-hidden"
+      className="relative min-h-[100dvh] flex flex-col justify-between bg-black border-t border-white/[0.09] pt-16 sm:pt-20 pb-20 sm:pb-24 overflow-hidden"
     >
       {/* Subtle monochrome top horizon glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-40 w-[min(780px,90vw)] opacity-30"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-32 w-[min(780px,90vw)] opacity-30"
         style={{
           background:
             "radial-gradient(ellipse at top, rgba(255,255,255,0.14), transparent 72%)",
         }}
       />
 
-      <div className="container-custom relative z-10 space-y-14">
-        {/* Live Telemetry Header Strip */}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between border-b border-white/[0.09] pb-7">
-          <DirectionalReveal direction="left" className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/[0.12] bg-[#060607] px-3 py-1">
-              <span className="relative flex h-2 w-2" aria-hidden="true">
+      <div className="container-custom relative z-10 flex-1 flex flex-col justify-between gap-4 sm:gap-5">
+        {/* Compact Top Live Telemetry Header */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-white/[0.09] pb-4">
+          <DirectionalReveal direction="left" className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#060607] px-2.5 py-1">
+              <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
                 {!prefersReducedMotion && (
                   <motion.span
                     animate={{ scale: [1, 2.2], opacity: [0.6, 0] }}
@@ -200,14 +200,14 @@ export const Footer = ({ onOpenContact }: FooterProps) => {
                     className="absolute inset-0 rounded-full bg-white"
                   />
                 )}
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
               </span>
-              <span className="mono text-[11px] uppercase tracking-[0.2em] text-zinc-200">
+              <span className="mono text-[10px] uppercase tracking-[0.2em] text-zinc-200">
                 {profile.availability} · AI &amp; LLM Engineering
               </span>
             </div>
 
-            <h2 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.035em] leading-[1.02] text-white">
+            <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-[-0.035em] leading-[1.02] text-white">
               Let&apos;s build{" "}
               <span className="serif-italic font-normal text-zinc-200 tracking-[-0.01em]">
                 together.
@@ -217,32 +217,45 @@ export const Footer = ({ onOpenContact }: FooterProps) => {
 
           <DirectionalReveal
             direction="right"
-            className="flex flex-wrap items-center gap-3 shrink-0"
+            className="flex flex-wrap items-center gap-2.5 shrink-0"
           >
-            <div className="rounded-full border border-white/[0.1] bg-[#060607] px-4 py-2 mono text-[11px] uppercase tracking-[0.18em] text-zinc-400">
+            <div className="rounded-full border border-white/[0.1] bg-[#060607] px-3.5 py-1.5 mono text-[11px] uppercase tracking-[0.18em] text-zinc-400">
               <span>{profile.location} · </span>
               <span className="text-zinc-200">{indiaTime} IST</span>
             </div>
           </DirectionalReveal>
         </div>
 
-        {/* Interactive Two-Column Bento Stage */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+        {/* Compact 2-Column Bento Stage */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
           {/* Left: Interactive Brief Launcher Card */}
           <DirectionalReveal direction="left" className="lg:col-span-7 flex">
-            <SpotlightCard className="w-full p-6 sm:p-8 bg-[#060607]">
-              <div className="flex flex-col justify-between h-full gap-7">
-                <div className="space-y-5">
-                  <p className="text-lg sm:text-2xl text-zinc-200 max-w-xl leading-snug font-medium tracking-tight">
+            <SpotlightCard className="w-full p-5 sm:p-6 bg-[#060607]">
+              <div className="flex flex-col justify-between h-full gap-4">
+                <div className="space-y-3.5">
+                  <p className="text-base sm:text-xl text-zinc-100 max-w-xl leading-snug font-medium tracking-tight">
                     Open to AI/LLM engineering roles, internships, and high-craft product builds.
                   </p>
 
+                  {/* Architectural Prompt Terminal / Signal Line */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-black/70 px-3 py-2">
+                    <div className="flex items-center gap-2 min-w-0 mono text-[11px] text-zinc-400 truncate">
+                      <span className="text-zinc-500 select-none">$</span>
+                      <span className="text-zinc-300 truncate">
+                        init brief --focus=&quot;{selectedTopic}&quot;
+                      </span>
+                    </div>
+                    <span className="mono text-[10px] uppercase tracking-[0.18em] text-zinc-500 shrink-0">
+                      Reply &lt; 12h
+                    </span>
+                  </div>
+
                   {/* Interactive Topic Pre-Selector */}
-                  <div className="space-y-2.5">
+                  <div className="space-y-2">
                     <span className="block mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
                       Select Focus Topic
                     </span>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
                       {QUICK_TOPICS.map((topic) => {
                         const active = selectedTopic === topic;
                         return (
@@ -250,7 +263,7 @@ export const Footer = ({ onOpenContact }: FooterProps) => {
                             key={topic}
                             type="button"
                             onClick={() => setSelectedTopic(topic)}
-                            className={`relative px-3.5 py-1.5 rounded-full mono text-[11px] transition-colors ${
+                            className={`relative px-3 py-1 rounded-full mono text-[11px] transition-colors ${
                               active
                                 ? "text-black font-medium"
                                 : "border border-white/10 bg-black/50 text-zinc-400 hover:text-white hover:border-white/25"
@@ -276,21 +289,21 @@ export const Footer = ({ onOpenContact }: FooterProps) => {
                 </div>
 
                 {/* Primary Actions */}
-                <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/[0.08]">
+                <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-white/[0.08]">
                   {onOpenContact ? (
                     <MagneticButton
                       onClick={() => onOpenContact(selectedTopic)}
-                      className="group inline-flex items-center gap-3 rounded-full bg-white hover:bg-zinc-200 text-black pl-5 pr-2 py-2 text-sm font-semibold tracking-tight transition-colors"
+                      className="group inline-flex items-center gap-2.5 rounded-full bg-white hover:bg-zinc-200 text-black pl-4 pr-1.5 py-1.5 text-xs sm:text-sm font-semibold tracking-tight transition-colors"
                     >
                       <span>Start Conversation</span>
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                        <Send className="h-3.5 w-3.5" />
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                        <Send className="h-3 w-3" />
                       </span>
                     </MagneticButton>
                   ) : (
                     <a
                       href={`mailto:${contactLinks.email}`}
-                      className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-zinc-200 text-black px-5 py-2.5 text-sm font-semibold transition-colors"
+                      className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-zinc-200 text-black px-4 py-2 text-xs sm:text-sm font-semibold transition-colors"
                     >
                       <Mail className="h-3.5 w-3.5" />
                       <span>Send Email</span>
@@ -300,14 +313,14 @@ export const Footer = ({ onOpenContact }: FooterProps) => {
                   <button
                     type="button"
                     onClick={() => void handleCopyEmail()}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/60 hover:bg-white/[0.05] hover:border-white/40 px-4 py-2.5 text-xs sm:text-sm text-zinc-200 transition-colors"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/60 hover:bg-white/[0.05] hover:border-white/40 px-3.5 py-1.5 text-xs text-zinc-200 transition-colors"
                   >
                     {copied ? (
                       <Check className="h-3.5 w-3.5 text-white" />
                     ) : (
                       <Copy className="h-3.5 w-3.5 text-zinc-400" />
                     )}
-                    <span className="mono">
+                    <span className="mono truncate max-w-[210px] sm:max-w-none">
                       {copied ? "Copied!" : contactLinks.email}
                     </span>
                   </button>
@@ -316,104 +329,110 @@ export const Footer = ({ onOpenContact }: FooterProps) => {
             </SpotlightCard>
           </DirectionalReveal>
 
-          {/* Right: Interactive Channel Matrix */}
+          {/* Right: Interactive 2x2 + 1 Channel Matrix */}
           <DirectionalReveal direction="right" className="lg:col-span-5 flex">
-            <SpotlightCard className="w-full p-5 sm:p-6 bg-[#060607]">
-              <div className="flex items-center justify-between pb-3.5 mb-3 border-b border-white/[0.08]">
-                <span className="mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
-                  Direct Channels
-                </span>
-                <span className="mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">
-                  05 Links
-                </span>
-              </div>
+            <SpotlightCard className="w-full p-4 sm:p-5 bg-[#060607]">
+              <div className="flex flex-col justify-between h-full">
+                <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/[0.08]">
+                  <span className="mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
+                    Direct Channels
+                  </span>
+                  <span className="mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">
+                    05 Links
+                  </span>
+                </div>
 
-              <div className="space-y-2">
-                {socialChannels.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <a
-                      key={item.label}
-                      href={item.href}
-                      target={item.external ? "_blank" : undefined}
-                      rel={item.external ? "noopener noreferrer" : undefined}
-                      className="group/link flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-black/65 hover:bg-white/[0.04] hover:border-white/25 px-3.5 py-2.5 transition-colors duration-200"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-300 group-hover/link:text-white group-hover/link:border-white/30 transition-colors">
-                          <Icon size={14} />
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-medium text-white leading-tight">
-                            {item.label}
-                          </div>
-                          <div className="mono text-[11px] text-zinc-500 group-hover/link:text-zinc-300 truncate mt-0.5 transition-colors">
-                            {item.handle}
+                <div className="grid grid-cols-2 gap-2">
+                  {socialChannels.map((item) => {
+                    const Icon = item.icon;
+                    const isEmail = item.label === "Email";
+                    return (
+                      <a
+                        key={item.label}
+                        href={item.href}
+                        target={item.external ? "_blank" : undefined}
+                        rel={item.external ? "noopener noreferrer" : undefined}
+                        className={`group/link flex items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-black/65 hover:bg-white/[0.04] hover:border-white/25 px-3 py-2.5 transition-colors duration-200 min-w-0 ${
+                          isEmail ? "col-span-2" : ""
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-300 group-hover/link:text-white group-hover/link:border-white/30 transition-colors">
+                            <Icon size={13} />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-xs font-medium text-white leading-tight truncate">
+                              {item.label}
+                            </div>
+                            <div className="mono text-[10px] text-zinc-500 group-hover/link:text-zinc-300 truncate mt-0.5 transition-colors">
+                              {item.handle}
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-500 group-hover/link:text-white group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-all" />
-                    </a>
-                  );
-                })}
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-500 group-hover/link:text-white group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-all" />
+                      </a>
+                    );
+                  })}
+                </div>
               </div>
             </SpotlightCard>
           </DirectionalReveal>
         </div>
 
-        {/* Kinetic Oversized Architectural Watermark */}
-        <div className="pt-6 border-t border-white/[0.08] flex flex-col md:flex-row md:items-end justify-between gap-4 select-none overflow-hidden">
-          <motion.div
-            style={prefersReducedMotion ? undefined : { x: watermarkX }}
-            className="tracking-[-0.04em] font-semibold leading-[0.9] text-[clamp(2.5rem,7.5vw,5.75rem)] text-white/[0.09] will-change-transform"
-          >
-            {profile.handle}
-          </motion.div>
-          <div className="mono text-2xl sm:text-3xl font-semibold text-white/25 shrink-0">
-            {profile.brandMark}
-          </div>
-        </div>
-
-        {/* Bottom Copyright & Every-3-Second Pop-Up Back to Top */}
-        <div className="pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-zinc-500">
-          <div className="flex flex-wrap items-center gap-2 mono">
-            <span>
-              © {new Date().getFullYear()} {profile.name}
-            </span>
-            <span>·</span>
-            <span>{contactLinks.whatsappDisplay}</span>
-          </div>
-
-          <div className="relative inline-flex items-center">
-            {/* Expanding halo ring on each 3-second pop */}
-            {popTick > 0 && !prefersReducedMotion && (
-              <motion.span
-                key={`ring-${popTick}`}
-                aria-hidden="true"
-                initial={{ scale: 0.95, opacity: 0.7 }}
-                animate={{ scale: 1.65, opacity: 0 }}
-                transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
-                className="pointer-events-none absolute inset-0 rounded-full border border-white/75"
-              />
-            )}
-
-            <motion.button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              animate={popControls}
-              whileHover={{ scale: 1.05, y: -2 }}
-              whileTap={{ scale: 0.96 }}
-              className="group relative inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#0b0b0e] hover:bg-white hover:text-black px-4 py-2 mono text-xs text-zinc-200 transition-colors"
+        {/* Compact Bottom Stage: Watermark + Copyright & Every-3-Second Pop-Up Back to Top */}
+        <div className="pt-3 border-t border-white/[0.08] space-y-2.5">
+          <div className="flex items-end justify-between gap-4 select-none overflow-hidden">
+            <motion.div
+              style={prefersReducedMotion ? undefined : { x: watermarkX }}
+              className="tracking-[-0.04em] font-semibold leading-[0.9] text-[clamp(2rem,5.2vw,4rem)] text-white/[0.09] will-change-transform whitespace-nowrap"
             >
-              <span>Back to top</span>
-              <motion.span
-                animate={arrowControls}
-                className="inline-flex"
+              {profile.handle}
+            </motion.div>
+            <div className="mono text-lg sm:text-2xl font-semibold text-white/25 shrink-0 leading-none">
+              {profile.brandMark}
+            </div>
+          </div>
+
+          <div className="pt-2.5 border-t border-white/[0.06] flex flex-row items-center justify-between gap-3 text-[11px] sm:text-xs text-zinc-500">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mono min-w-0">
+              <span>
+                © {new Date().getFullYear()} {profile.name}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{contactLinks.whatsappDisplay}</span>
+            </div>
+
+            <div className="relative inline-flex items-center shrink-0">
+              {/* Expanding halo ring on each 3-second pop */}
+              {popTick > 0 && !prefersReducedMotion && (
+                <motion.span
+                  key={`ring-${popTick}`}
+                  aria-hidden="true"
+                  initial={{ scale: 0.95, opacity: 0.7 }}
+                  animate={{ scale: 1.65, opacity: 0 }}
+                  transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
+                  className="pointer-events-none absolute inset-0 rounded-full border border-white/75"
+                />
+              )}
+
+              <motion.button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                animate={popControls}
+                whileHover={{ scale: 1.05, y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                className="group relative inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#0b0b0e] hover:bg-white hover:text-black px-3.5 py-1.5 mono text-[11px] sm:text-xs text-zinc-200 transition-colors"
               >
-                <ArrowUp size={13} />
-              </motion.span>
-            </motion.button>
+                <span>Back to top</span>
+                <motion.span
+                  animate={arrowControls}
+                  className="inline-flex"
+                >
+                  <ArrowUp size={12} />
+                </motion.span>
+              </motion.button>
+            </div>
           </div>
         </div>
       </div>
