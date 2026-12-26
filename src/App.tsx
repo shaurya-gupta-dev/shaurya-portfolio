@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ScrollProgressRail } from "@/components/lab/MotionPrimitives";
 import { FloatingDock } from "@/components/FloatingDock";
+import { IntroCurtain } from "@/components/IntroCurtain";
 import Index from "./pages/Index";
 
 const AllProjects = lazy(() => import("./pages/AllProjects"));
@@ -61,6 +62,7 @@ const ScrollToTop = () => {
 };
 
 const App = () => {
+  const [curtainOpen, setCurtainOpen] = useState(true);
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandMounted, setCommandMounted] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
@@ -71,6 +73,7 @@ const App = () => {
   // Global Cmd+K / Ctrl+K shortcut so CommandPalette chunk stays lazy until needed
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (curtainOpen) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setCommandMounted(true);
@@ -79,7 +82,7 @@ const App = () => {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [curtainOpen]);
 
   const handleOpenContact = (presetTopic?: string) => {
     setContactTopic(presetTopic);
@@ -101,6 +104,7 @@ const App = () => {
       <TooltipProvider>
         <Toaster />
         <Sonner />
+        {curtainOpen && <IntroCurtain onComplete={() => setCurtainOpen(false)} />}
         <BrowserRouter>
           <ScrollToTop />
           <ScrollProgressRail />
