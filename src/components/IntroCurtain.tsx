@@ -534,6 +534,22 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                     </span>
                   </motion.button>
                 </motion.div>
+
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.55,
+                    delay: 0.22,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/[0.09] bg-[#07070a]/90 px-4 py-1.5 text-xs text-zinc-400"
+                >
+                  <span>Please view this in fullscreen mode by pressing</span>
+                  <kbd className="mono rounded border border-white/25 bg-black px-2 py-0.5 text-[11px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                    F11
+                  </kbd>
+                </motion.div>
               </div>
             )}
 
