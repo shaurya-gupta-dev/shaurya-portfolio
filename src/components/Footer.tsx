@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   motion,
+  useAnimationControls,
   useInView,
   useReducedMotion,
   useScroll,
@@ -92,6 +93,8 @@ export const Footer = ({ onOpenContact }: FooterProps) => {
   const footerRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const isFooterInView = useInView(footerRef, { amount: 0.22 });
+  const popControls = useAnimationControls();
+  const arrowControls = useAnimationControls();
 
   const [copied, setCopied] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState<string>(QUICK_TOPICS[0]);
@@ -117,19 +120,41 @@ export const Footer = ({ onOpenContact }: FooterProps) => {
   useEffect(() => {
     if (!isFooterInView || prefersReducedMotion) return;
 
-    const initialTimer = window.setTimeout(() => {
+    const triggerPop = () => {
       setPopTick((prev) => prev + 1);
-    }, 450);
+      void popControls.start({
+        y: [0, -12, 0, -5, 0],
+        scale: [1, 1.13, 0.98, 1.05, 1],
+        borderColor: [
+          "rgba(255,255,255,0.22)",
+          "rgba(255,255,255,0.98)",
+          "rgba(255,255,255,0.5)",
+          "rgba(255,255,255,0.85)",
+          "rgba(255,255,255,0.22)",
+        ],
+        boxShadow: [
+          "0 0 0 rgba(255,255,255,0)",
+          "0 10px 30px rgba(255,255,255,0.32)",
+          "0 2px 10px rgba(255,255,255,0.12)",
+          "0 6px 20px rgba(255,255,255,0.2)",
+          "0 0 0 rgba(255,255,255,0)",
+        ],
+        transition: { duration: 0.78, ease: [0.22, 1, 0.36, 1] },
+      });
+      void arrowControls.start({
+        y: [0, -4, 0, -2, 0],
+        transition: { duration: 0.58, ease: "easeOut" },
+      });
+    };
 
-    const interval = window.setInterval(() => {
-      setPopTick((prev) => prev + 1);
-    }, 3000);
+    const initialTimer = window.setTimeout(triggerPop, 450);
+    const interval = window.setInterval(triggerPop, 3000);
 
     return () => {
       window.clearTimeout(initialTimer);
       window.clearInterval(interval);
     };
-  }, [isFooterInView, prefersReducedMotion]);
+  }, [isFooterInView, prefersReducedMotion, popControls, arrowControls]);
 
   const handleCopyEmail = async () => {
     try {
@@ -366,52 +391,24 @@ export const Footer = ({ onOpenContact }: FooterProps) => {
               <motion.span
                 key={`ring-${popTick}`}
                 aria-hidden="true"
-                initial={{ scale: 0.95, opacity: 0.65 }}
-                animate={{ scale: 1.55, opacity: 0 }}
-                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-                className="pointer-events-none absolute inset-0 rounded-full border border-white/70"
+                initial={{ scale: 0.95, opacity: 0.7 }}
+                animate={{ scale: 1.65, opacity: 0 }}
+                transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
+                className="pointer-events-none absolute inset-0 rounded-full border border-white/75"
               />
             )}
 
             <motion.button
-              key={`btn-${popTick}`}
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              initial={false}
-              animate={
-                popTick > 0 && !prefersReducedMotion
-                  ? {
-                      y: [0, -10, 0, -4, 0],
-                      scale: [1, 1.12, 0.98, 1.05, 1],
-                      borderColor: [
-                        "rgba(255,255,255,0.2)",
-                        "rgba(255,255,255,0.95)",
-                        "rgba(255,255,255,0.5)",
-                        "rgba(255,255,255,0.8)",
-                        "rgba(255,255,255,0.22)",
-                      ],
-                      boxShadow: [
-                        "0 0 0 rgba(255,255,255,0)",
-                        "0 8px 28px rgba(255,255,255,0.28)",
-                        "0 0 0 rgba(255,255,255,0)",
-                      ],
-                    }
-                  : undefined
-              }
-              transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+              animate={popControls}
               whileHover={{ scale: 1.05, y: -2 }}
               whileTap={{ scale: 0.96 }}
               className="group relative inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#0b0b0e] hover:bg-white hover:text-black px-4 py-2 mono text-xs text-zinc-200 transition-colors"
             >
               <span>Back to top</span>
               <motion.span
-                key={`arrow-${popTick}`}
-                animate={
-                  popTick > 0 && !prefersReducedMotion
-                    ? { y: [0, -4, 0] }
-                    : undefined
-                }
-                transition={{ duration: 0.5, ease: "easeOut" }}
+                animate={arrowControls}
                 className="inline-flex"
               >
                 <ArrowUp size={13} />
