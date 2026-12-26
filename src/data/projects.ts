@@ -384,6 +384,133 @@ export const projects: Project[] = [
   },
   {
     id: "10",
+    slug: "prompt-eval-bench",
+    title: "Prompt Eval & JSON Bench",
+    subtitle: "Deterministic Prompt & Schema Harness",
+    tier: "supporting",
+    status: "Supporting Build",
+    description:
+      "Lightweight Python evaluation harness comparing prompt templates across structured JSON validity, latency, and schema adherence.",
+    longDescription: `Built to replace guesswork in prompt iteration with repeatable, schema-checked test suites across LLM endpoints.
+
+## What It Demonstrates
+- Automated prompt regression runs against fixed evaluation test cases
+- Strict JSON schema validation and fallback diagnostics
+- Side-by-side latency and accuracy comparison across prompt variants`,
+    tech: ["Python", "Prompt Engineering", "JSON Schema", "LLM APIs"],
+    showcases: [
+      "Prompt engineering",
+      "LLM evaluation",
+      "Structured outputs",
+    ],
+    github: "https://github.com/shaurya-gupta-dev",
+    featured: false,
+    year: "2025",
+  },
+  {
+    id: "11",
+    slug: "flask-jwt-auth",
+    title: "Flask JWT Auth Microservice",
+    subtitle: "Stateless Token & Role API Boilerplate",
+    tier: "supporting",
+    status: "Supporting Build",
+    description:
+      "Modular Flask REST authentication service implementing access/refresh JWT rotation, route guards, and rate-limited endpoints.",
+    longDescription: `A clean backend foundation demonstrating stateless authentication and secure API boundary design in Python and Flask.
+
+## Pipeline Highlights
+- Issues signed short-lived access tokens paired with rotating refresh tokens
+- Decorator-driven route protection and role claim verification
+- Structured JSON error responses for clean frontend integration`,
+    tech: ["Python", "Flask", "JWT", "REST APIs", "Auth"],
+    showcases: [
+      "Flask",
+      "JWT",
+      "Authentication fundamentals",
+      "REST API development",
+    ],
+    github: "https://github.com/shaurya-gupta-dev",
+    featured: false,
+    year: "2025",
+  },
+  {
+    id: "12",
+    slug: "vector-chunking-visualizer",
+    title: "Vector Chunking Visualizer",
+    subtitle: "Embedding Overlap & FAISS Recall Sandbox",
+    tier: "supporting",
+    status: "Supporting Build",
+    description:
+      "Interactive demo contrasting fixed-window vs. semantic text splitting against FAISS cosine similarity top-k retrieval.",
+    longDescription: `Companion experiment to the Semantic Memory Engine showing how chunk boundaries directly impact vector search recall.
+
+## Core Experiments
+- Side-by-side inspection of token overlap, sentence splitting, and chunk sizes
+- Real-time FAISS nearest-neighbor scoring across query variations
+- Helps tune retrieval precision before wiring full RAG pipelines`,
+    tech: ["Python", "FAISS", "Embeddings", "React.js", "Vector Search"],
+    showcases: [
+      "Embeddings",
+      "Vector search",
+      "FAISS",
+      "Technical prototyping",
+    ],
+    github: "https://github.com/shaurya-gupta-dev",
+    featured: false,
+    year: "2026",
+  },
+  {
+    id: "13",
+    slug: "streaming-sse-chat",
+    title: "Streaming SSE Chat UI",
+    subtitle: "Token-by-Token Next.js & Flask Bridge",
+    tier: "supporting",
+    status: "Supporting Build",
+    description:
+      "Minimalist full-stack streaming chat demo connecting a Python Server-Sent Events generator to a smooth React interface.",
+    longDescription: `Focused prototype isolating low-latency token streaming between a Python LLM proxy backend and a modern React/Next.js frontend.
+
+## Engineering Focus
+- Non-blocking Flask SSE event stream with clean abort/cancel handling
+- Buffered React state updates preventing layout thrash on mobile devices
+- Resilient reconnect and stream-error recovery UX`,
+    tech: ["Next.js", "React.js", "Flask", "JavaScript", "SSE"],
+    showcases: [
+      "Next.js",
+      "React.js",
+      "Frontend–backend integration",
+    ],
+    github: "https://github.com/shaurya-gupta-dev",
+    featured: false,
+    year: "2026",
+  },
+  {
+    id: "14",
+    slug: "codebase-context-packer",
+    title: "Codebase Context Packer",
+    subtitle: "Token-Budgeted Repo Prompt Compiler",
+    tier: "supporting",
+    status: "Supporting Build",
+    description:
+      "Python CLI utility scanning repositories, filtering build noise, and packing high-signal source files within model context limits.",
+    longDescription: `Built for faster AI-assisted debugging by turning messy project directories into clean, token-budgeted context bundles.
+
+## Capabilities
+- Respects ignore rules and prioritizes core application modules
+- Estimates token counts per directory before assembling the final prompt
+- Outputs deterministic markdown snapshots ready for LLM reasoning`,
+    tech: ["Python", "CLI", "Tokenizer", "LLM Workflows"],
+    showcases: [
+      "Python",
+      "Technical problem solving",
+      "LLM application development",
+    ],
+    github: "https://github.com/shaurya-gupta-dev",
+    featured: false,
+    year: "2026",
+  },
+  {
+    id: "15",
     slug: "document-intelligence-system",
     title: "Document Intelligence System",
     subtitle: "RAG PDF Q&A with Grounded Citations",
@@ -410,7 +537,7 @@ export const projects: Project[] = [
     year: "Next",
   },
   {
-    id: "11",
+    id: "16",
     slug: "multi-agent-research-system",
     title: "Multi-Agent Research System",
     subtitle: "LangGraph Orchestrated Research & Reports",
@@ -435,7 +562,7 @@ export const projects: Project[] = [
     year: "Next",
   },
   {
-    id: "12",
+    id: "17",
     slug: "ml-model-training-evaluation",
     title: "ML Training & Evaluation Lab",
     subtitle: "PyTorch Experiments & Mathematical Breakdown",

@@ -55,6 +55,7 @@
     scroll-behavior: smooth;
     color-scheme: dark;
     background-color: #000000;
+    overflow-x: clip;
   }
 
   body {
