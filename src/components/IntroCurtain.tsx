@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useAnimationControls,
+  useReducedMotion,
+} from "framer-motion";
 import { ArrowRight, Monitor, Sparkles } from "lucide-react";
 import { profile } from "@/data/profile";
 
@@ -43,14 +48,82 @@ const createWisps = (): WispSpec[] =>
     spin: (i % 2 === 0 ? 1 : -1) * (0.35 + (i % 3) * 0.18),
   }));
 
+const CuteSmileFace = ({ reducedMotion }: { reducedMotion: boolean | null }) => (
+  <motion.span
+    className="inline-flex items-center justify-center text-white"
+    initial={reducedMotion ? false : { opacity: 0, scale: 0.72, y: 5 }}
+    animate={
+      reducedMotion
+        ? { opacity: 1, scale: 1, y: 0 }
+        : {
+            opacity: 1,
+            scale: [0.78, 1.14, 1],
+            y: 0,
+            rotate: [0, -6, 5, 0],
+          }
+    }
+    exit={reducedMotion ? undefined : { opacity: 0, scale: 0.75, y: -4 }}
+    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+  >
+    <motion.svg
+      width="26"
+      height="22"
+      viewBox="0 0 26 22"
+      fill="none"
+      aria-hidden="true"
+      animate={
+        reducedMotion
+          ? undefined
+          : { y: [0, -1.5, 0], rotate: [-2, 2, -2] }
+      }
+      transition={{
+        duration: 1.6,
+        repeat: Infinity,
+        ease: "easeInOut",
+      }}
+      className="shrink-0"
+    >
+      {/* Cute happy arch eyes (^ ^) */}
+      <path
+        d="M5.5 9.2Q8.2 6.2 10.9 9.2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M15.1 9.2Q17.8 6.2 20.5 9.2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      {/* Rosy monochrome cheek blush dots */}
+      <circle cx="5.4" cy="12.6" r="1.45" fill="currentColor" fillOpacity="0.32" />
+      <circle cx="20.6" cy="12.6" r="1.45" fill="currentColor" fillOpacity="0.32" />
+      {/* Warm happy smile */}
+      <path
+        d="M8.6 13.6Q13 18.2 17.4 13.6"
+        stroke="currentColor"
+        strokeWidth="1.85"
+        strokeLinecap="round"
+      />
+      {/* Tiny joyful twinkle dot */}
+      <circle cx="23.5" cy="4.2" r="1" fill="currentColor" fillOpacity="0.75" />
+    </motion.svg>
+  </motion.span>
+);
+
 export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
   const prefersReducedMotion = useReducedMotion();
+  const popControls = useAnimationControls();
+  const arrowControls = useAnimationControls();
   const [isMobile, setIsMobile] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     return window.matchMedia("(max-width: 767px)").matches;
   });
 
   const [phase, setPhase] = useState<"idle" | "washing" | "done">("idle");
+  const [popTick, setPopTick] = useState(0);
+  const [isGetInHovered, setIsGetInHovered] = useState(false);
   const curtainRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
@@ -83,6 +156,46 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
     setPhase("done");
     onComplete();
   }, [onComplete]);
+
+  // Trigger "Get in" pop-up impulse every 3 seconds on desktop trailer (matches Back to top)
+  useEffect(() => {
+    if (isMobile || phase !== "idle" || prefersReducedMotion) return;
+
+    const triggerPop = () => {
+      setPopTick((prev) => prev + 1);
+      void popControls.start({
+        y: [0, -12, 0, -5, 0],
+        scale: [1, 1.13, 0.98, 1.05, 1],
+        borderColor: [
+          "rgba(255,255,255,0.24)",
+          "rgba(255,255,255,0.98)",
+          "rgba(255,255,255,0.5)",
+          "rgba(255,255,255,0.85)",
+          "rgba(255,255,255,0.24)",
+        ],
+        boxShadow: [
+          "0 0 0 rgba(255,255,255,0)",
+          "0 10px 30px rgba(255,255,255,0.32)",
+          "0 2px 10px rgba(255,255,255,0.12)",
+          "0 6px 20px rgba(255,255,255,0.2)",
+          "0 0 0 rgba(255,255,255,0)",
+        ],
+        transition: { duration: 0.78, ease: [0.22, 1, 0.36, 1] },
+      });
+      void arrowControls.start({
+        x: [0, 4, 0, 2, 0],
+        transition: { duration: 0.58, ease: "easeOut" },
+      });
+    };
+
+    const initialTimer = window.setTimeout(triggerPop, 450);
+    const interval = window.setInterval(triggerPop, 3000);
+
+    return () => {
+      window.clearTimeout(initialTimer);
+      window.clearInterval(interval);
+    };
+  }, [isMobile, phase, prefersReducedMotion, popControls, arrowControls]);
 
   // Pre-paint solid ink canvas on desktop so transition from CSS backdrop -> canvas wipe has 0 flicker
   useEffect(() => {
@@ -497,42 +610,89 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                     delay: 0.16,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="relative inline-flex items-center justify-center pt-2"
+                  className="pt-2 inline-flex items-center justify-center"
                 >
-                  {/* Soft pulsing water-ripple halo behind Get in CTA */}
-                  {!prefersReducedMotion && (
-                    <motion.span
-                      aria-hidden="true"
-                      animate={{
-                        scale: [1, 1.32],
-                        opacity: [0.42, 0],
-                      }}
-                      transition={{
-                        duration: 2.6,
-                        repeat: Infinity,
-                        ease: "easeOut",
-                      }}
-                      className="pointer-events-none absolute inset-0 rounded-full border border-white/50"
-                    />
-                  )}
+                  <div className="relative inline-flex items-center">
+                    {/* Expanding halo ring on each 3-second pop */}
+                    {popTick > 0 && !prefersReducedMotion && (
+                      <motion.span
+                        key={`getin-ring-${popTick}`}
+                        aria-hidden="true"
+                        initial={{ scale: 0.95, opacity: 0.7 }}
+                        animate={{ scale: 1.55, opacity: 0 }}
+                        transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
+                        className="pointer-events-none absolute inset-0 rounded-full border border-white/75"
+                      />
+                    )}
 
-                  <motion.button
-                    ref={buttonRef}
-                    type="button"
-                    onClick={handleGetIn}
-                    whileHover={
-                      prefersReducedMotion ? undefined : { scale: 1.045 }
-                    }
-                    whileTap={
-                      prefersReducedMotion ? undefined : { scale: 0.96 }
-                    }
-                    className="group relative inline-flex items-center gap-3.5 rounded-full bg-white text-black hover:bg-zinc-100 pl-7 pr-2.5 py-2.5 text-sm sm:text-base font-semibold tracking-tight transition-colors shadow-[0_0_40px_rgba(255,255,255,0.22)]"
-                  >
-                    <span>Get in</span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black text-white transition-transform duration-300 group-hover:translate-x-0.5">
-                      <ArrowRight className="h-4 w-4" />
-                    </span>
-                  </motion.button>
+                    <motion.div
+                      whileHover={
+                        prefersReducedMotion ? undefined : { scale: 1.05 }
+                      }
+                      className="inline-flex"
+                    >
+                      <motion.button
+                        ref={buttonRef}
+                        type="button"
+                        aria-label="Get in"
+                        onClick={handleGetIn}
+                        onMouseEnter={() => setIsGetInHovered(true)}
+                        onMouseLeave={() => setIsGetInHovered(false)}
+                        animate={popControls}
+                        whileTap={{ scale: 0.96 }}
+                        className="group relative grid place-items-center rounded-full border border-white/25 bg-[#0b0b0e] hover:border-white/60 hover:bg-[#111115] hover:shadow-[0_0_24px_rgba(255,255,255,0.16)] pl-7 pr-3 py-2.5 text-sm sm:text-base font-semibold tracking-tight text-zinc-100 transition-colors"
+                      >
+                        {/* Invisible spacer keeps exact pill width on hover swap */}
+                        <span
+                          aria-hidden="true"
+                          className="col-start-1 row-start-1 inline-flex items-center gap-3.5 opacity-0 pointer-events-none select-none"
+                        >
+                          <span>Get in</span>
+                          <span className="flex h-7 w-7 items-center justify-center rounded-full">
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </span>
+                        </span>
+
+                        <AnimatePresence mode="wait" initial={false}>
+                          {isGetInHovered ? (
+                            <span
+                              key="smile"
+                              className="col-start-1 row-start-1 inline-flex items-center justify-center pr-4"
+                            >
+                              <CuteSmileFace
+                                reducedMotion={prefersReducedMotion}
+                              />
+                            </span>
+                          ) : (
+                            <motion.span
+                              key="label"
+                              initial={
+                                prefersReducedMotion
+                                  ? false
+                                  : { opacity: 0, y: 4 }
+                              }
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={
+                                prefersReducedMotion
+                                  ? undefined
+                                  : { opacity: 0, y: -4 }
+                              }
+                              transition={{ duration: 0.16 }}
+                              className="col-start-1 row-start-1 inline-flex items-center gap-3.5"
+                            >
+                              <span>Get in</span>
+                              <motion.span
+                                animate={arrowControls}
+                                className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-black"
+                              >
+                                <ArrowRight className="h-3.5 w-3.5" />
+                              </motion.span>
+                            </motion.span>
+                          )}
+                        </AnimatePresence>
+                      </motion.button>
+                    </motion.div>
+                  </div>
                 </motion.div>
 
                 <motion.div
