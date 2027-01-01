@@ -64,11 +64,11 @@ export const ParticleTitle = ({
       const octx = offscreen.getContext("2d", { willReadFrequently: true });
       if (!octx) return;
 
-      // Scale font sizes using logical stage height (kept consistent with visual layout)
-      const visualStageHeight = Math.max(135, cssHeight - 120);
+      // Scale font sizes using expanded viewport aperture for commanding presence
+      const visualStageHeight = Math.max(170, cssHeight - 130);
       let sansSize = Math.min(
-        110,
-        Math.max(54, Math.min(cssWidth * 0.125, visualStageHeight * 0.62))
+        165,
+        Math.max(64, Math.min(cssWidth * 0.155, visualStageHeight * 0.78))
       );
       let serifSize = sansSize * 1.07;
 
@@ -81,7 +81,7 @@ export const ParticleTitle = ({
       const w1 = octx.measureText(`${firstName} `).width;
       octx.font = serifFont(serifSize);
       const w2 = octx.measureText(lastName).width;
-      const maxAllow = cssWidth * 0.88;
+      const maxAllow = cssWidth * 0.94;
 
       if (w1 + w2 > maxAllow && w1 + w2 > 0) {
         const scale = maxAllow / (w1 + w2);
@@ -289,7 +289,7 @@ export const ParticleTitle = ({
     <div
       ref={wrapperRef}
       data-particle-title="true"
-      className={`relative -my-14 sm:-my-16 w-full max-w-5xl h-[250px] sm:h-[290px] lg:h-[330px] flex items-center justify-center ${className}`}
+      className={`relative -my-16 sm:-my-20 w-full max-w-[1280px] h-[290px] sm:h-[340px] lg:h-[400px] flex items-center justify-center ${className}`}
     >
       <h1 className="sr-only">
         {firstName} {lastName}
