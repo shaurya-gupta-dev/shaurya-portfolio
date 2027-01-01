@@ -142,9 +142,9 @@ export const ParticleTitle = ({
     if (!ctx) return;
 
     const scatterRadius = 26;
-    const springStrength = 0.022;
-    const friction = 0.91;
-    const motionSpeed = 0.5;
+    const springStrength = 0.014;
+    const friction = 0.935;
+    const motionSpeed = 0.33;
 
     const render = () => {
       if (cancelled) return;
