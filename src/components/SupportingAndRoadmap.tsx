@@ -38,62 +38,35 @@ const projectBlueprints: Record<
   string,
   { code: string; stages: BlueprintStage[] }
 > = {
-  "07": {
-    code: "PIPE // 07-R1",
-    stages: [
-      { label: "Prompt", detail: "Multi-turn CLI" },
-      { label: "DeepSeek-R1", detail: "HF Inference" },
-      { label: "<think>", detail: "Reasoning Trace" },
-      { label: "Output", detail: "Verified Reply" },
-    ],
-  },
   "08": {
-    code: "PIPE // 08-ASR",
+    code: "WEB // 08-MASA",
     stages: [
-      { label: "Audio In", detail: "Mic Stream" },
-      { label: "Porcupine", detail: "Wake Trigger" },
-      { label: "Whisper", detail: "Speech → Text" },
-      { label: "TTS", detail: "Voice Reply" },
+      { label: "Supabase Auth", detail: "RLS Policies" },
+      { label: "Discussions", detail: "Live Threads" },
+      { label: "Upvotes", detail: "Realtime Sync" },
+      { label: "Ctrl+K / CLI", detail: "Studio Shell" },
     ],
   },
   "09": {
-    code: "SUITE // 09-GEN",
+    code: "APP // 09-WRD",
     stages: [
-      { label: "Brief", detail: "Topic / Draft" },
-      { label: "Captions", detail: "Tone Hooks" },
-      { label: "Hashtags", detail: "Niche Tags" },
-      { label: "Scripts", detail: "Video Polish" },
+      { label: "Camera Photo", detail: "Raw Capture" },
+      { label: "ML Kit Seg", detail: "Garment Cutout" },
+      { label: "Room + Glance", detail: "Widget Sync" },
+      { label: "Edge Fn", detail: "Outfit Match" },
     ],
   },
   "10": {
-    code: "OPS // 10-AWS",
+    code: "SUITE // 10-3N1",
     stages: [
-      { label: "Targets", detail: "Endpoints & IAM" },
-      { label: "Probe", detail: "Drift Scan" },
-      { label: "Diagnose", detail: "Error Trace" },
-      { label: "Verify", detail: "Health Pass" },
+      { label: "Brief", detail: "React 19 UI" },
+      { label: "FastAPI", detail: "Prompt Route" },
+      { label: "DeepSeek v3", detail: "LLM Inference" },
+      { label: "Creator Pack", detail: "Hooks · Tags" },
     ],
   },
   "11": {
-    code: "PIPE // 11-EVL",
-    stages: [
-      { label: "Suite", detail: "Test Prompts" },
-      { label: "Runner", detail: "Batch LLM Call" },
-      { label: "Validator", detail: "JSON Schema" },
-      { label: "Scorecard", detail: "Pass Matrix" },
-    ],
-  },
-  "12": {
-    code: "GIS // 12-SIH",
-    stages: [
-      { label: "NDEM / Bhuvan", detail: "Satellite Feeds" },
-      { label: "NDMA Layers", detail: "Hazard Zones" },
-      { label: "Spatial Join", detail: "Risk Scoring" },
-      { label: "Triage Map", detail: "Crisis View" },
-    ],
-  },
-  "13": {
-    code: "VEC // 13-MEM",
+    code: "VEC // 11-MEM",
     stages: [
       { label: "Corpus", detail: "Chunk Split" },
       { label: "Embed", detail: "Dense Vectors" },
@@ -101,49 +74,40 @@ const projectBlueprints: Record<
       { label: "Recall", detail: "Ranked Memory" },
     ],
   },
-  "14": {
-    code: "UI // 14-SSE",
+  "12": {
+    code: "R&D // 12-FRD",
     stages: [
-      { label: "Prompt", detail: "Client Turn" },
-      { label: "Flask SSE", detail: "Chunk Stream" },
-      { label: "Buffer", detail: "Token Parser" },
-      { label: "Viewport", detail: "Live Render" },
+      { label: "Porcupine", detail: "Wake Trigger" },
+      { label: "Whisper", detail: "Speech → Text" },
+      { label: "DeepSeek-R1", detail: "HF <think>" },
+      { label: "TTS Reply", detail: "Voice Loop" },
+    ],
+  },
+  "13": {
+    code: "EDU // 13-GAM",
+    stages: [
+      { label: "Curriculum", detail: "Quest Nodes" },
+      { label: "Challenge", detail: "Interactive UI" },
+      { label: "Streaks", detail: "XP Telemetry" },
+      { label: "Progress", detail: "Live Feedback" },
+    ],
+  },
+  "14": {
+    code: "LAB // 14-MLF",
+    stages: [
+      { label: "micrograd", detail: "Scalar Autodiff" },
+      { label: "makemore", detail: "MLP Char LM" },
+      { label: "MNIST", detail: "Gradient Train" },
+      { label: "WaveNet", detail: "Dilated Convs" },
     ],
   },
   "15": {
-    code: "CLI // 15-CTX",
-    stages: [
-      { label: "Repo Tree", detail: "Ignore Rules" },
-      { label: "Counter", detail: "Token Budget" },
-      { label: "Ranker", detail: "Core Priority" },
-      { label: "Bundle", detail: "Prompt Pack" },
-    ],
-  },
-  "16": {
-    code: "RAG // 16-DOC",
+    code: "RAG // 15-DOC",
     stages: [
       { label: "PDFs", detail: "Semantic Chunk" },
       { label: "Hybrid", detail: "Dense + Filter" },
       { label: "Eval", detail: "Recall Check" },
       { label: "Answer", detail: "Page Citations" },
-    ],
-  },
-  "17": {
-    code: "GRAPH // 17-MAS",
-    stages: [
-      { label: "Planner", detail: "Task Graph" },
-      { label: "Workers", detail: "Tool Dispatch" },
-      { label: "Critic", detail: "Quality Gate" },
-      { label: "Dossier", detail: "Typed Report" },
-    ],
-  },
-  "18": {
-    code: "LAB // 18-ML",
-    stages: [
-      { label: "Tensors", detail: "NumPy / PyTorch" },
-      { label: "Train", detail: "Loss & Grad" },
-      { label: "Ablate", detail: "Hyperparams" },
-      { label: "Derive", detail: "Math Notes" },
     ],
   },
 };

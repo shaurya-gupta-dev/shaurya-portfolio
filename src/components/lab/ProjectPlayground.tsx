@@ -627,7 +627,7 @@ function AtlasGisSimulator({ compact }: { compact?: boolean }) {
           })}
         </div>
         <span className="mono text-[10px] uppercase tracking-wider text-zinc-500">
-          SIH 2026 · GIS
+          SIH 2026 · OR-Tools &amp; GIS
         </span>
       </div>
 
@@ -973,7 +973,7 @@ interface EonTask {
   id: string;
   label: string;
   stages: {
-    stage: "Perceive" | "Plan" | "Tool Call" | "Memory Commit";
+    stage: "Supervisor" | "Worker Nodes" | "Vision / UI / Browser" | "Reflect + 3-Tier Mem";
     summary: string;
     payload: string;
   }[];
@@ -981,54 +981,54 @@ interface EonTask {
 
 const EON_TASKS: EonTask[] = [
   {
-    id: "sih-brief",
-    label: "Prep SIH 2026 brief",
+    id: "pc-workflow",
+    label: "Automate Research + UI",
     stages: [
       {
-        stage: "Perceive",
-        summary: "Parsed user intent + active workspace context",
-        payload: '{ intent: "brief_prep", topic: "ATLAS NDEM/Bhuvan", tone: "concise" }',
+        stage: "Supervisor",
+        summary: "LangGraph Supervisor classified multi-domain desktop goal",
+        payload: '{ route: ["Research", "Vision", "Browser", "UI"], graph_nodes: 9 }',
       },
       {
-        stage: "Plan",
-        summary: "Decomposed into 2 retrieval queries + summary synth",
-        payload: '{ steps: ["fetch_gis_notes", "verify_ndma_schema", "draft_outline"] }',
+        stage: "Worker Nodes",
+        summary: "Research & System nodes pulled workspace state + docs",
+        payload: '{ research: "synthesized_brief", system: "target_window_ready" }',
       },
       {
-        stage: "Tool Call",
-        summary: "Invoked semantic_memory.search(k=4) -> 11ms",
-        payload: '{ tool: "faiss.query", hits: 4, top_score: 0.93 }',
+        stage: "Vision / UI / Browser",
+        summary: "mss + Gemini grounded screen UI; Playwright & PyAutoGUI acted",
+        payload: '{ vision: "mss+gemini", browser: "playwright", ui: "pyautogui" }',
       },
       {
-        stage: "Memory Commit",
-        summary: "Committed episode digest + persona consistency tag",
-        payload: '{ stored: true, vector_id: "eon_ep_419", ttl: "persistent" }',
+        stage: "Reflect + 3-Tier Mem",
+        summary: "Reflection verified state & committed to 3-tier memory",
+        payload: '{ reflection: "PASS", memory_tiers: ["working", "episodic", "semantic"] }',
       },
     ],
   },
   {
-    id: "faiss-bench",
-    label: "Audit FAISS latency",
+    id: "personal-ops",
+    label: "Personal Node + Memory",
     stages: [
       {
-        stage: "Perceive",
-        summary: "Detected latency audit request on vector index",
-        payload: '{ intent: "benchmark_audit", target: "IndexFlatIP" }',
+        stage: "Supervisor",
+        summary: "Routed personal workflow across Personal & System nodes",
+        payload: '{ route: ["Personal", "System", "Reflection"], mode: "stateful" }',
       },
       {
-        stage: "Plan",
-        summary: "Scheduled p95 probe + memory footprint check",
-        payload: '{ steps: ["run_probe_10k", "compare_ivf", "report_delta"] }',
+        stage: "Worker Nodes",
+        summary: "Fetched user preferences + contextual history from tier-2 store",
+        payload: '{ personal_ctx: "loaded", system_checks: "clean" }',
       },
       {
-        stage: "Tool Call",
-        summary: "Executed benchmark_runner(n=10000, dim=384)",
-        payload: '{ p50_ms: 4.2, p95_ms: 11.4, recall_at_5: 0.992 }',
+        stage: "Vision / UI / Browser",
+        summary: "Executed headless Playwright check + confirmed screen state",
+        payload: '{ browser_step: "verified", mss_snapshot: "clean" }',
       },
       {
-        stage: "Memory Commit",
-        summary: "Appended telemetry snapshot to engineering log",
-        payload: '{ stored: true, tag: "perf_baseline", status: "healthy" }',
+        stage: "Reflect + 3-Tier Mem",
+        summary: "Reflection loop approved response & updated episodic memory",
+        payload: '{ reflection: "PASS", persisted_tier: "3-tier-hybrid" }',
       },
     ],
   },

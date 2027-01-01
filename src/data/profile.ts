@@ -60,7 +60,7 @@ export const profile: Profile = {
   subheadline:
     "I design and engineer practical LLM applications, semantic vector search engines, modern web products in Python, React, Next.js and much more.",
   bioParagraphs: [
-    "I build end-to-end AI systems where language models, vector retrieval, browser security, and clean interfaces meet—from BuyWise and multi-provider LLM routing gateways to AegisLLM, IRA, AI Slop Blocker, and Folio.",
+    "I build end-to-end AI systems where language models, optimization solvers, browser security, and clean interfaces meet—from BuyWise, LLM Router, and Atlas AI (SIH 2026) to AegisLLM, Ira v2, AI Slop Blocker, and Folio.",
     "Across Python, FastAPI, TypeScript, React, and Next.js, my focus is moving beyond surface API wrappers toward reliable, autonomous, and privacy-respecting AI infrastructure.",
   ],
   quickFacts: [
@@ -187,7 +187,7 @@ export const journeyMilestones: JourneyMilestone[] = [
     phaseLabel: "Deep technical exploration",
     title: "The AI Engineering Era",
     description:
-      "Started studying the engineering behind modern AI systems alongside flagship builds including Eon, TruthBuy / BuyWise, LLM router & proxy infrastructure, and Team ATLAS (SIH 2026).",
+      "Started studying the engineering behind modern AI systems alongside flagship builds including BuyWise, LLM Router, Atlas AI (SIH 2026 OR-Tools), AegisLLM, Ira v2 (9-node LangGraph), AI Slop Blocker, and Folio.",
     bullets: [
       "NumPy, PyTorch and neural networks.",
       "Transformers and attention mechanisms.",
