@@ -5,14 +5,7 @@ import {
   useAnimationControls,
   useReducedMotion,
 } from "framer-motion";
-import {
-  ArrowRight,
-  Check,
-  Maximize2,
-  Monitor,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { ArrowRight, Check, Maximize2, Monitor, X } from "lucide-react";
 import { ParticleTitle } from "@/components/ParticleTitle";
 import { profile } from "@/data/profile";
 
@@ -36,6 +29,13 @@ interface WispSpec {
   alpha: number;
   spin: number;
 }
+
+const TRAILER_ACTS = [
+  { code: "01", label: "Selected Work" },
+  { code: "02", label: "Capabilities" },
+  { code: "03", label: "Lab & R&D" },
+  { code: "04", label: "Notes" },
+] as const;
 
 const createPlumes = (): PlumeSpec[] =>
   Array.from({ length: 12 }, (_, i) => ({
@@ -91,7 +91,6 @@ const CuteSmileFace = ({ reducedMotion }: { reducedMotion: boolean | null }) => 
       }}
       className="shrink-0"
     >
-      {/* Cute happy arch eyes (^ ^) */}
       <path
         d="M5.5 9.2Q8.2 6.2 10.9 9.2"
         stroke="currentColor"
@@ -104,17 +103,14 @@ const CuteSmileFace = ({ reducedMotion }: { reducedMotion: boolean | null }) => 
         strokeWidth="1.8"
         strokeLinecap="round"
       />
-      {/* Rosy monochrome cheek blush dots */}
       <circle cx="5.4" cy="12.6" r="1.45" fill="currentColor" fillOpacity="0.32" />
       <circle cx="20.6" cy="12.6" r="1.45" fill="currentColor" fillOpacity="0.32" />
-      {/* Warm happy smile */}
       <path
         d="M8.6 13.6Q13 18.2 17.4 13.6"
         stroke="currentColor"
         strokeWidth="1.85"
         strokeLinecap="round"
       />
-      {/* Tiny joyful twinkle dot */}
       <circle cx="23.5" cy="4.2" r="1" fill="currentColor" fillOpacity="0.75" />
     </motion.svg>
   </motion.span>
@@ -144,6 +140,7 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
   const [phase, setPhase] = useState<"idle" | "washing" | "done">("idle");
   const [popTick, setPopTick] = useState(0);
   const [isGetInHovered, setIsGetInHovered] = useState(false);
+  const [activeActIndex, setActiveActIndex] = useState(0);
 
   const curtainRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -164,6 +161,15 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, [phase]);
+
+  // Cycle subtle act highlight in the trailer reel
+  useEffect(() => {
+    if (isMobile || phase !== "idle" || prefersReducedMotion) return;
+    const actTimer = window.setInterval(() => {
+      setActiveActIndex((prev) => (prev + 1) % TRAILER_ACTS.length);
+    }, 2200);
+    return () => window.clearInterval(actTimer);
+  }, [isMobile, phase, prefersReducedMotion]);
 
   // Allow Escape key to dismiss fullscreen prompt cleanly
   useEffect(() => {
@@ -197,7 +203,12 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
 
   // Trigger "Get in" pop-up impulse every 3 seconds on desktop trailer (matches Back to top)
   useEffect(() => {
-    if (isMobile || phase !== "idle" || showFullscreenPrompt || prefersReducedMotion) {
+    if (
+      isMobile ||
+      phase !== "idle" ||
+      showFullscreenPrompt ||
+      prefersReducedMotion
+    ) {
       return;
     }
 
@@ -459,7 +470,7 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
         await document.documentElement.requestFullscreen();
       }
     } catch {
-      // Gracefully continue if browser blocks or rejects fullscreen request
+      // Gracefully continue if browser blocks fullscreen
     } finally {
       setShowFullscreenPrompt(false);
     }
@@ -503,61 +514,91 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
             />
           )}
 
-          {/* Subtle Cursor-Reactive Liquid Halo (Desktop Idle Only) */}
+          {/* Reactive Atmospheric Ink/Silver Horizon Aura (Desktop Idle Only) */}
           {!isMobile && phase === "idle" && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-20 opacity-85 transition-opacity duration-500"
-              style={{
-                background:
-                  "radial-gradient(560px circle at var(--cx, 50%) var(--cy, 50%), rgba(255,255,255,0.065), transparent 65%)",
-              }}
-            />
+            <>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-20"
+                style={{
+                  background:
+                    "radial-gradient(620px circle at var(--cx, 50%) var(--cy, 44%), rgba(255,255,255,0.075), transparent 62%)",
+                }}
+              />
+              <motion.div
+                aria-hidden="true"
+                animate={
+                  prefersReducedMotion
+                    ? undefined
+                    : { opacity: [0.22, 0.38, 0.22], scale: [1, 1.05, 1] }
+                }
+                transition={{
+                  duration: 9,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute -top-44 left-1/2 -translate-x-1/2 h-[420px] w-[min(1100px,92vw)] z-20"
+                style={{
+                  background:
+                    "radial-gradient(ellipse at center, rgba(255,255,255,0.14), transparent 70%)",
+                }}
+              />
+            </>
           )}
 
-          {/* Subtle Architectural Micro-Dot Matrix & Sculptural Orbit Rings */}
+          {/* Architectural Grid, Viewfinder Brackets & Observatory Compass Rings */}
           {phase === "idle" && (
             <>
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-20 opacity-[0.17]"
+                className="pointer-events-none absolute inset-0 z-20 opacity-[0.14]"
                 style={{
                   backgroundImage:
-                    "radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px)",
-                  backgroundSize: "30px 30px",
+                    "radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px)",
+                  backgroundSize: "28px 28px",
                 }}
               />
 
               {!isMobile && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden"
+                  className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
                 >
-                  <motion.div
-                    animate={
-                      prefersReducedMotion ? undefined : { rotate: 360 }
-                    }
-                    transition={{
-                      duration: 72,
-                      repeat: Infinity,
-                      ease: "linear",
-                    }}
-                    className="h-[min(64vw,640px)] w-[min(64vw,640px)] rounded-full border border-white/[0.04] border-dashed"
-                  />
-                  <div className="absolute h-[min(46vw,460px)] w-[min(46vw,460px)] rounded-full border border-white/[0.045]" />
-                  <div
-                    className="absolute h-[min(55vw,560px)] w-[min(55vw,560px)] rounded-full opacity-35"
-                    style={{
-                      background:
-                        "radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 66%)",
-                    }}
-                  />
+                  {/* Vertical structural gallery axis lines */}
+                  <div className="hidden lg:block absolute inset-y-0 left-[8.5%] w-px bg-gradient-to-b from-transparent via-white/[0.06] to-transparent" />
+                  <div className="hidden lg:block absolute inset-y-0 right-[8.5%] w-px bg-gradient-to-b from-transparent via-white/[0.06] to-transparent" />
+
+                  {/* Rotating subtle observatory ring around center */}
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <motion.div
+                      animate={
+                        prefersReducedMotion ? undefined : { rotate: 360 }
+                      }
+                      transition={{
+                        duration: 96,
+                        repeat: Infinity,
+                        ease: "linear",
+                      }}
+                      className="h-[min(66vw,680px)] w-[min(66vw,680px)] rounded-full border border-white/[0.045] border-dashed"
+                    />
+                    <motion.div
+                      animate={
+                        prefersReducedMotion ? undefined : { rotate: -360 }
+                      }
+                      transition={{
+                        duration: 120,
+                        repeat: Infinity,
+                        ease: "linear",
+                      }}
+                      className="absolute h-[min(48vw,490px)] w-[min(48vw,490px)] rounded-full border border-white/[0.05]"
+                    />
+                  </div>
                 </div>
               )}
             </>
           )}
 
-          {/* Creative Fullscreen Advisory Notice on Desktop Load */}
+          {/* Creative Fullscreen Advisory Modal on Desktop Load */}
           <AnimatePresence>
             {showFullscreenPrompt && !isMobile && phase === "idle" && (
               <motion.div
@@ -569,13 +610,13 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Fullscreen mode preference"
-                className="fixed inset-0 z-[140] flex items-center justify-center bg-black/80 px-5"
+                className="fixed inset-0 z-[140] flex items-center justify-center bg-black/82 px-5"
               >
                 <motion.div
                   initial={
                     prefersReducedMotion
                       ? false
-                      : { opacity: 0, scale: 0.94, y: 14 }
+                      : { opacity: 0, scale: 0.94, y: 16 }
                   }
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={
@@ -583,10 +624,15 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                       ? undefined
                       : { opacity: 0, scale: 0.96, y: 8 }
                   }
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/[0.16] bg-[#060608] p-7 sm:p-8 text-center shadow-[0_28px_90px_rgba(0,0,0,0.92)]"
+                  transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/[0.16] bg-[#060608] p-7 sm:p-8 text-center shadow-[0_28px_90px_rgba(0,0,0,0.95)]"
                 >
-                  {/* Top luminous monochrome arc glow */}
+                  {/* Gallery corner ticks */}
+                  <span aria-hidden="true" className="absolute top-3.5 left-4 mono text-[10px] text-white/25">+</span>
+                  <span aria-hidden="true" className="absolute top-3.5 right-4 mono text-[10px] text-white/25">+</span>
+                  <span aria-hidden="true" className="absolute bottom-3.5 left-4 mono text-[10px] text-white/25">+</span>
+                  <span aria-hidden="true" className="absolute bottom-3.5 right-4 mono text-[10px] text-white/25">+</span>
+
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-28 w-[85%] opacity-40"
@@ -603,7 +649,7 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
 
                     <div className="space-y-2">
                       <span className="mono text-[10px] uppercase tracking-[0.24em] text-zinc-500">
-                        Viewing Preference // Edge-to-Edge
+                        Display Mode // Edge-to-Edge
                       </span>
                       <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.025em] leading-snug text-white">
                         This website looks good on full screen.
@@ -656,11 +702,11 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
               duration: isMobile ? 0.36 : 0.42,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="relative z-30 flex h-full w-full flex-col justify-between px-6 py-7 sm:px-10 sm:py-9 lg:px-14"
+            className="relative z-30 flex h-full w-full flex-col justify-between px-6 py-6 sm:px-10 sm:py-8 lg:px-14"
           >
-            {/* Top Telemetry Bar */}
-            <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
-              <div className="flex items-center gap-2.5 mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
+            {/* Top Bar: strictly "TRAILER" left and "~/dev" right */}
+            <div className="flex items-center justify-between gap-6 border-b border-white/[0.08] pb-4">
+              <div className="flex items-center gap-2.5 mono text-[11px] uppercase tracking-[0.24em] text-zinc-300 shrink-0">
                 <span className="relative flex h-2 w-2" aria-hidden="true">
                   {!prefersReducedMotion && (
                     <motion.span
@@ -678,12 +724,17 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                 <span>{isMobile ? "MOBILE NOTICE" : "TRAILER"}</span>
               </div>
 
-              <span className="mono text-xs text-zinc-300">
+              <div
+                aria-hidden="true"
+                className="hidden sm:block h-px flex-1 bg-gradient-to-r from-white/15 via-white/[0.04] to-white/15"
+              />
+
+              <span className="mono text-xs text-zinc-300 shrink-0">
                 {profile.brandMark}
               </span>
             </div>
 
-            {/* Centerpiece: Desktop vs Mobile Trailer */}
+            {/* Centerpiece: Mobile Advisory vs Editorial Desktop Architectural Stage */}
             {isMobile ? (
               <div className="mx-auto flex w-full max-w-md flex-col items-center text-center space-y-6 py-6">
                 <motion.div
@@ -743,83 +794,60 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                 </motion.div>
               </div>
             ) : (
-              <div className="relative mx-auto flex w-full max-w-5xl flex-col items-center text-center space-y-6">
-                {/* Architectural Corner Framing Crosshairs */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none hidden md:block absolute -top-6 left-4 mono text-xs text-white/20"
-                >
-                  +
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none hidden md:block absolute -top-6 right-4 mono text-xs text-white/20"
-                >
-                  +
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none hidden md:block absolute -bottom-6 left-4 mono text-xs text-white/20"
-                >
-                  +
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none hidden md:block absolute -bottom-6 right-4 mono text-xs text-white/20"
-                >
-                  +
-                </span>
-
-                <motion.div
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative z-20 inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#08080b]/90 px-4 py-1.5 mono text-[11px] uppercase tracking-[0.22em] text-zinc-300"
-                >
-                  <Sparkles className="h-3 w-3 text-white" />
-                  <span>{profile.roleTitle}</span>
-                </motion.div>
-
-                {/* Interactive Particle-Scattering Typographic Centerpiece */}
-                <motion.div
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.65,
-                    delay: 0.08,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="relative z-10 w-full flex flex-col items-center space-y-2"
-                >
-                  <ParticleTitle
-                    firstName={profile.name.split(" ")[0]}
-                    lastName={profile.name.split(" ")[1]}
+              <div className="relative flex-1 flex flex-col justify-center gap-7 lg:gap-10 py-4">
+                {/* Framed Wide Particle Aperture Band */}
+                <div className="relative mx-auto w-full max-w-5xl px-4 sm:px-8 py-4 border-y border-white/[0.09]">
+                  {/* Corner Viewfinder Brackets */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-px -left-px h-3.5 w-3.5 border-t border-l border-white/45"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-px -right-px h-3.5 w-3.5 border-t border-r border-white/45"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-px -left-px h-3.5 w-3.5 border-b border-l border-white/45"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-px -right-px h-3.5 w-3.5 border-b border-r border-white/45"
                   />
 
-                  <p className="relative z-20 pointer-events-none mono text-[10px] uppercase tracking-[0.24em] text-zinc-500">
-                    Hover name to scatter particles
-                  </p>
-                </motion.div>
+                  {/* Aperture Header Strip */}
+                  <div className="relative z-20 pointer-events-none flex items-center justify-between gap-4 pb-2 mono text-[10px] uppercase tracking-[0.24em] text-zinc-500">
+                    <span>00 // Entrance Curtain</span>
+                    <span className="text-zinc-300">{profile.roleTitle}</span>
+                  </div>
 
-                <motion.p
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: 0.12,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="relative z-20 pointer-events-none mx-auto max-w-xl text-sm sm:text-base text-zinc-400 leading-relaxed"
-                >
-                  Practical LLM engineering, semantic vector search engines,
-                  and minimal interactive systems crafted in{" "}
-                  <span className="text-zinc-200">
-                    Python, React &amp; Next.js
-                  </span>
-                  .
-                </motion.p>
+                  {/* Interactive Scattering Particle Name */}
+                  <motion.div
+                    initial={
+                      prefersReducedMotion ? false : { opacity: 0, y: 14 }
+                    }
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.65,
+                      delay: 0.08,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="relative z-10 w-full flex flex-col items-center"
+                  >
+                    <ParticleTitle
+                      firstName={profile.name.split(" ")[0]}
+                      lastName={profile.name.split(" ")[1]}
+                    />
+                  </motion.div>
 
-                {/* Animated Get in Button (3s Pop + Halo + Cute Hover Smile) */}
+                  {/* Aperture Footer Strip */}
+                  <div className="relative z-20 pointer-events-none flex items-center justify-between gap-4 pt-2 mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
+                    <span>Hover name to scatter ink</span>
+                    <span>Elastic Dispersion // 100% Live</span>
+                  </div>
+                </div>
+
+                {/* Sculptural 3-Column Editorial Stage Deck */}
                 <motion.div
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -828,98 +856,160 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                     delay: 0.16,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="relative z-20 pt-1 inline-flex items-center justify-center"
+                  className="mx-auto w-full max-w-5xl grid grid-cols-12 gap-6 items-center"
                 >
-                  <div className="relative inline-flex items-center">
-                    {popTick > 0 && !prefersReducedMotion && (
-                      <motion.span
-                        key={`getin-ring-${popTick}`}
-                        aria-hidden="true"
-                        initial={{ scale: 0.95, opacity: 0.7 }}
-                        animate={{ scale: 1.55, opacity: 0 }}
-                        transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
-                        className="pointer-events-none absolute inset-0 rounded-full border border-white/75"
-                      />
-                    )}
-
-                    <motion.div
-                      whileHover={
-                        prefersReducedMotion ? undefined : { scale: 1.05 }
-                      }
-                      className="inline-flex"
-                    >
-                      <motion.button
-                        ref={buttonRef}
-                        type="button"
-                        aria-label="Get in"
-                        onClick={handleGetIn}
-                        onMouseEnter={() => setIsGetInHovered(true)}
-                        onMouseLeave={() => setIsGetInHovered(false)}
-                        animate={popControls}
-                        whileTap={{ scale: 0.96 }}
-                        className="group relative grid place-items-center rounded-full border border-white/25 bg-[#0b0b0e] hover:border-white/60 hover:bg-[#111115] hover:shadow-[0_0_24px_rgba(255,255,255,0.16)] pl-7 pr-3 py-2.5 text-sm sm:text-base font-semibold tracking-tight text-zinc-100 transition-colors"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="col-start-1 row-start-1 inline-flex items-center gap-3.5 opacity-0 pointer-events-none select-none"
-                        >
-                          <span>Get in</span>
-                          <span className="flex h-7 w-7 items-center justify-center rounded-full">
-                            <ArrowRight className="h-3.5 w-3.5" />
+                  {/* Left: Poetic Statement + 4-Act Trailer Reel */}
+                  <div className="col-span-4 space-y-3 text-left">
+                    <p className="serif-italic text-lg lg:text-xl text-zinc-200 leading-snug">
+                      &ldquo;Intelligent systems, semantic memory engines, and
+                      minimal web craft.&rdquo;
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mono text-[10px] uppercase tracking-[0.18em]">
+                      {TRAILER_ACTS.map((act, idx) => {
+                        const isActive = idx === activeActIndex;
+                        return (
+                          <span
+                            key={act.code}
+                            className={`transition-colors duration-300 ${
+                              isActive ? "text-white" : "text-zinc-600"
+                            }`}
+                          >
+                            {act.code} {act.label}
                           </span>
-                        </span>
+                        );
+                      })}
+                    </div>
+                  </div>
 
-                        <AnimatePresence mode="wait" initial={false}>
-                          {isGetInHovered ? (
-                            <span
-                              key="smile"
-                              className="col-start-1 row-start-1 inline-flex items-center justify-center pr-4"
-                            >
-                              <CuteSmileFace
-                                reducedMotion={prefersReducedMotion}
-                              />
+                  {/* Center: Concentric-Framed Pop-Up Get in Portal */}
+                  <div className="col-span-4 flex flex-col items-center justify-center relative z-30">
+                    <div className="relative inline-flex items-center justify-center">
+                      {/* Concentric hairline orbit behind Get in portal */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-4 rounded-full border border-white/[0.08]"
+                      />
+
+                      {popTick > 0 && !prefersReducedMotion && (
+                        <motion.span
+                          key={`getin-ring-${popTick}`}
+                          aria-hidden="true"
+                          initial={{ scale: 0.95, opacity: 0.7 }}
+                          animate={{ scale: 1.55, opacity: 0 }}
+                          transition={{
+                            duration: 0.78,
+                            ease: [0.16, 1, 0.3, 1],
+                          }}
+                          className="pointer-events-none absolute inset-0 rounded-full border border-white/75"
+                        />
+                      )}
+
+                      <motion.div
+                        whileHover={
+                          prefersReducedMotion ? undefined : { scale: 1.05 }
+                        }
+                        className="inline-flex"
+                      >
+                        <motion.button
+                          ref={buttonRef}
+                          type="button"
+                          aria-label="Get in"
+                          onClick={handleGetIn}
+                          onMouseEnter={() => setIsGetInHovered(true)}
+                          onMouseLeave={() => setIsGetInHovered(false)}
+                          animate={popControls}
+                          whileTap={{ scale: 0.96 }}
+                          className="group relative grid place-items-center rounded-full border border-white/25 bg-[#0b0b0e] hover:border-white/60 hover:bg-[#111115] hover:shadow-[0_0_24px_rgba(255,255,255,0.16)] pl-7 pr-3 py-2.5 text-sm sm:text-base font-semibold tracking-tight text-zinc-100 transition-colors"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="col-start-1 row-start-1 inline-flex items-center gap-3.5 opacity-0 pointer-events-none select-none"
+                          >
+                            <span>Get in</span>
+                            <span className="flex h-7 w-7 items-center justify-center rounded-full">
+                              <ArrowRight className="h-3.5 w-3.5" />
                             </span>
-                          ) : (
-                            <motion.span
-                              key="label"
-                              initial={
-                                prefersReducedMotion
-                                  ? false
-                                  : { opacity: 0, y: 4 }
-                              }
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={
-                                prefersReducedMotion
-                                  ? undefined
-                                  : { opacity: 0, y: -4 }
-                              }
-                              transition={{ duration: 0.16 }}
-                              className="col-start-1 row-start-1 inline-flex items-center gap-3.5"
-                            >
-                              <span>Get in</span>
-                              <motion.span
-                                animate={arrowControls}
-                                className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-black"
+                          </span>
+
+                          <AnimatePresence mode="wait" initial={false}>
+                            {isGetInHovered ? (
+                              <span
+                                key="smile"
+                                className="col-start-1 row-start-1 inline-flex items-center justify-center pr-4"
                               >
-                                <ArrowRight className="h-3.5 w-3.5" />
+                                <CuteSmileFace
+                                  reducedMotion={prefersReducedMotion}
+                                />
+                              </span>
+                            ) : (
+                              <motion.span
+                                key="label"
+                                initial={
+                                  prefersReducedMotion
+                                    ? false
+                                    : { opacity: 0, y: 4 }
+                                }
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={
+                                  prefersReducedMotion
+                                    ? undefined
+                                    : { opacity: 0, y: -4 }
+                                }
+                                transition={{ duration: 0.16 }}
+                                className="col-start-1 row-start-1 inline-flex items-center gap-3.5"
+                              >
+                                <span>Get in</span>
+                                <motion.span
+                                  animate={arrowControls}
+                                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-black"
+                                >
+                                  <ArrowRight className="h-3.5 w-3.5" />
+                                </motion.span>
                               </motion.span>
-                            </motion.span>
-                          )}
-                        </AnimatePresence>
-                      </motion.button>
-                    </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </motion.button>
+                      </motion.div>
+                    </div>
+
+                    <span className="mt-5 mono text-[9px] uppercase tracking-[0.22em] text-zinc-600 pointer-events-none">
+                      Click to dissolve curtain
+                    </span>
+                  </div>
+
+                  {/* Right: Minimalist Atelier Index */}
+                  <div className="col-span-4 border-l border-white/[0.08] pl-5 space-y-2 text-left">
+                    <div className="flex items-center justify-between gap-2 mono text-[10px] uppercase tracking-[0.18em]">
+                      <span className="text-zinc-500">Core Stack</span>
+                      <span className="text-zinc-200">
+                        Python · FAISS · Next.js
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 mono text-[10px] uppercase tracking-[0.18em]">
+                      <span className="text-zinc-500">Archive</span>
+                      <span className="text-zinc-200">
+                        17 Systems · 04 Essays
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 mono text-[10px] uppercase tracking-[0.18em]">
+                      <span className="text-zinc-500">Status</span>
+                      <span className="inline-flex items-center gap-1.5 text-white">
+                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                        {profile.availability}
+                      </span>
+                    </div>
                   </div>
                 </motion.div>
               </div>
             )}
 
             {/* Bottom Curtain Coordinates */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4 mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
-              <span>17 Systems · 04 Essays · {profile.availability}</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-3.5 mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
+              <span>{profile.name} · {profile.location}</span>
               <span>
                 {isMobile
                   ? "Recommended >= 1024px Desktop"
-                  : "Python · FAISS · LLMs · Next.js"}
+                  : "Ink-Wash Reveal Ready"}
               </span>
             </div>
           </motion.div>
