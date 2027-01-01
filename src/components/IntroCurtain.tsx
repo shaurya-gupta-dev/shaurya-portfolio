@@ -5,7 +5,15 @@ import {
   useAnimationControls,
   useReducedMotion,
 } from "framer-motion";
-import { ArrowRight, Monitor, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Maximize2,
+  Monitor,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { ParticleTitle } from "@/components/ParticleTitle";
 import { profile } from "@/data/profile";
 
 export interface IntroCurtainProps {
@@ -116,14 +124,27 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
   const prefersReducedMotion = useReducedMotion();
   const popControls = useAnimationControls();
   const arrowControls = useAnimationControls();
+
   const [isMobile, setIsMobile] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     return window.matchMedia("(max-width: 767px)").matches;
   });
 
+  const [showFullscreenPrompt, setShowFullscreenPrompt] = useState<boolean>(
+    () => {
+      if (typeof window === "undefined" || typeof document === "undefined") {
+        return false;
+      }
+      const mobile = window.matchMedia("(max-width: 767px)").matches;
+      const alreadyFullscreen = Boolean(document.fullscreenElement);
+      return !mobile && !alreadyFullscreen;
+    }
+  );
+
   const [phase, setPhase] = useState<"idle" | "washing" | "done">("idle");
   const [popTick, setPopTick] = useState(0);
   const [isGetInHovered, setIsGetInHovered] = useState(false);
+
   const curtainRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
@@ -134,10 +155,27 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
   useEffect(() => {
     if (typeof window === "undefined" || phase !== "idle") return;
     const mq = window.matchMedia("(max-width: 767px)");
-    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    const onChange = (e: MediaQueryListEvent) => {
+      setIsMobile(e.matches);
+      if (e.matches) {
+        setShowFullscreenPrompt(false);
+      }
+    };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, [phase]);
+
+  // Allow Escape key to dismiss fullscreen prompt cleanly
+  useEffect(() => {
+    if (!showFullscreenPrompt) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowFullscreenPrompt(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showFullscreenPrompt]);
 
   // Lock background scroll while curtain is closed
   useEffect(() => {
@@ -159,7 +197,9 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
 
   // Trigger "Get in" pop-up impulse every 3 seconds on desktop trailer (matches Back to top)
   useEffect(() => {
-    if (isMobile || phase !== "idle" || prefersReducedMotion) return;
+    if (isMobile || phase !== "idle" || showFullscreenPrompt || prefersReducedMotion) {
+      return;
+    }
 
     const triggerPop = () => {
       setPopTick((prev) => prev + 1);
@@ -195,30 +235,42 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
       window.clearTimeout(initialTimer);
       window.clearInterval(interval);
     };
-  }, [isMobile, phase, prefersReducedMotion, popControls, arrowControls]);
+  }, [
+    isMobile,
+    phase,
+    showFullscreenPrompt,
+    prefersReducedMotion,
+    popControls,
+    arrowControls,
+  ]);
 
   // Pre-paint solid ink canvas on desktop so transition from CSS backdrop -> canvas wipe has 0 flicker
   useEffect(() => {
     if (isMobile || phase !== "idle") return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#030305";
-    ctx.fillRect(0, 0, w, h);
+    const paintInk = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#030305";
+      ctx.fillRect(0, 0, w, h);
+    };
+
+    paintInk();
+    window.addEventListener("resize", paintInk);
+    return () => window.removeEventListener("resize", paintInk);
   }, [isMobile, phase]);
 
   // Desktop organic ink-in-water dissolve & edge wash animation loop
   useEffect(() => {
     if (phase !== "washing") return;
 
-    // Mobile or reduced motion: silky lightweight GPU fade
     if (isMobile || prefersReducedMotion) {
       const timer = window.setTimeout(finishCurtain, isMobile ? 480 : 340);
       return () => window.clearTimeout(timer);
@@ -259,17 +311,13 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / duration);
 
-      // Unlock scroll cleanly once the center portal opens up
       if (!unlockedScroll && t > 0.65) {
         unlockedScroll = true;
         document.body.style.overflow = "";
       }
 
-      // Silky fluid water spread curve: buoyant bloom + smooth edge washout
       const spreadEase = 1 - Math.pow(1 - t, 2.55);
       const baseRadius = Math.max(12, spreadEase * maxR);
-
-      // Gently wash remaining perimeter ink opacity to 0 in the final 28%
       const perimeterAlpha =
         t < 0.72 ? 1 : Math.max(0, 1 - (t - 0.72) / 0.28);
 
@@ -281,10 +329,9 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
       ctx.fillStyle = `rgba(3, 3, 5, ${perimeterAlpha})`;
       ctx.fillRect(0, 0, w, h);
 
-      // 2. Carve organic watery clearing wave (ink diluted and pushed outward)
+      // 2. Carve organic watery clearing wave
       ctx.globalCompositeOperation = "destination-out";
 
-      // Primary soft feathered central wash
       const coreR = baseRadius * 0.96;
       const coreGrad = ctx.createRadialGradient(
         cx,
@@ -303,7 +350,6 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
       ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Secondary asymmetric watercolor wash lobes for non-circular fluid coastline
       for (let i = 0; i < plumes.length; i++) {
         const p = plumes[i];
         const theta = p.angle + p.spin * t;
@@ -312,7 +358,10 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
           (p.orbitFactor + 0.045 * Math.sin(t * Math.PI * 2 + p.speedPhase));
         const px = cx + Math.cos(theta) * dist;
         const py = cy + Math.sin(theta) * dist;
-        const pr = Math.max(16, baseRadius * p.radiusScale * (0.55 + 0.35 * spreadEase));
+        const pr = Math.max(
+          16,
+          baseRadius * p.radiusScale * (0.55 + 0.35 * spreadEase)
+        );
 
         const g = ctx.createRadialGradient(px, py, pr * 0.18, px, py, pr);
         g.addColorStop(0, "rgba(0,0,0,0.95)");
@@ -325,7 +374,7 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
         ctx.fill();
       }
 
-      // 3. Translucent ink-in-water sheen & currents sweeping toward viewport edges
+      // 3. Translucent ink-in-water sheen & currents sweeping toward edges
       ctx.globalCompositeOperation = "source-over";
       const rimStrength =
         t < 0.12
@@ -335,7 +384,6 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
             : 1;
 
       if (rimStrength > 0.01) {
-        // Subtle water surface ring
         const waterRingR = baseRadius * 0.94;
         ctx.strokeStyle = `rgba(255, 255, 255, ${0.09 * rimStrength})`;
         ctx.lineWidth = 2.5 + 8 * (1 - t);
@@ -343,7 +391,6 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
         ctx.arc(cx, cy, waterRingR, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Diluted silver-charcoal ink plumes swirling along the expanding shoreline
         for (let i = 0; i < wisps.length; i++) {
           const wisp = wisps[i];
           const aStart = wisp.angle + wisp.spin * t;
@@ -402,6 +449,26 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
     setPhase("washing");
   };
 
+  const handleAcceptFullscreen = async () => {
+    try {
+      if (
+        typeof document !== "undefined" &&
+        !document.fullscreenElement &&
+        document.documentElement.requestFullscreen
+      ) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch {
+      // Gracefully continue if browser blocks or rejects fullscreen request
+    } finally {
+      setShowFullscreenPrompt(false);
+    }
+  };
+
+  const handleDeclineFullscreen = () => {
+    setShowFullscreenPrompt(false);
+  };
+
   return (
     <AnimatePresence>
       {phase !== "done" && (
@@ -416,7 +483,10 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
               ? { opacity: 0, scale: 1.04 }
               : { opacity: 1, scale: 1 }
           }
-          transition={{ duration: isMobile ? 0.46 : 0.25, ease: [0.22, 1, 0.36, 1] }}
+          transition={{
+            duration: isMobile ? 0.46 : 0.25,
+            ease: [0.22, 1, 0.36, 1],
+          }}
           className={`fixed inset-0 z-[120] overflow-hidden select-none ${
             phase === "washing" ? "pointer-events-none" : ""
           } ${isMobile || phase === "idle" ? "bg-[#030305]" : "bg-transparent"}`}
@@ -433,28 +503,140 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
             />
           )}
 
-          {/* Subtle Cursor-Reactive Water Halo (Desktop Idle Only) */}
+          {/* Subtle Cursor-Reactive Liquid Halo (Desktop Idle Only) */}
           {!isMobile && phase === "idle" && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-20 opacity-80 transition-opacity duration-500"
+              className="pointer-events-none absolute inset-0 z-20 opacity-85 transition-opacity duration-500"
               style={{
                 background:
-                  "radial-gradient(520px circle at var(--cx, 50%) var(--cy, 50%), rgba(255,255,255,0.065), transparent 65%)",
+                  "radial-gradient(560px circle at var(--cx, 50%) var(--cy, 50%), rgba(255,255,255,0.065), transparent 65%)",
               }}
             />
           )}
 
-          {/* Subtle Ambient Architectural Grain / Crosshairs */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-20 opacity-[0.18]"
-            style={{
-              backgroundImage:
-                "radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px)",
-              backgroundSize: "32px 32px",
-            }}
-          />
+          {/* Subtle Architectural Micro-Dot Matrix & Sculptural Orbit Rings */}
+          {phase === "idle" && (
+            <>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-20 opacity-[0.17]"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px)",
+                  backgroundSize: "30px 30px",
+                }}
+              />
+
+              {!isMobile && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden"
+                >
+                  <motion.div
+                    animate={
+                      prefersReducedMotion ? undefined : { rotate: 360 }
+                    }
+                    transition={{
+                      duration: 72,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                    className="h-[min(64vw,640px)] w-[min(64vw,640px)] rounded-full border border-white/[0.04] border-dashed"
+                  />
+                  <div className="absolute h-[min(46vw,460px)] w-[min(46vw,460px)] rounded-full border border-white/[0.045]" />
+                  <div
+                    className="absolute h-[min(55vw,560px)] w-[min(55vw,560px)] rounded-full opacity-35"
+                    style={{
+                      background:
+                        "radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 66%)",
+                    }}
+                  />
+                </div>
+              )}
+            </>
+          )}
+
+          {/* Creative Fullscreen Advisory Notice on Desktop Load */}
+          <AnimatePresence>
+            {showFullscreenPrompt && !isMobile && phase === "idle" && (
+              <motion.div
+                key="fullscreen-notice"
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Fullscreen mode preference"
+                className="fixed inset-0 z-[140] flex items-center justify-center bg-black/80 px-5"
+              >
+                <motion.div
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : { opacity: 0, scale: 0.94, y: 14 }
+                  }
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={
+                    prefersReducedMotion
+                      ? undefined
+                      : { opacity: 0, scale: 0.96, y: 8 }
+                  }
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/[0.16] bg-[#060608] p-7 sm:p-8 text-center shadow-[0_28px_90px_rgba(0,0,0,0.92)]"
+                >
+                  {/* Top luminous monochrome arc glow */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-28 w-[85%] opacity-40"
+                    style={{
+                      background:
+                        "radial-gradient(ellipse at top, rgba(255,255,255,0.2), transparent 72%)",
+                    }}
+                  />
+
+                  <div className="relative z-10 flex flex-col items-center space-y-5">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-black text-white shadow-[0_0_24px_rgba(255,255,255,0.12)]">
+                      <Maximize2 className="h-4 w-4" />
+                    </div>
+
+                    <div className="space-y-2">
+                      <span className="mono text-[10px] uppercase tracking-[0.24em] text-zinc-500">
+                        Viewing Preference // Edge-to-Edge
+                      </span>
+                      <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.025em] leading-snug text-white">
+                        This website looks good on full screen.
+                      </h2>
+                      <p className="serif-italic text-xl sm:text-2xl text-zinc-300">
+                        Wanna go with full screen?
+                      </p>
+                    </div>
+
+                    <div className="flex w-full items-center justify-center gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleAcceptFullscreen()}
+                        className="group inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold tracking-tight text-black hover:bg-zinc-200 active:scale-[0.97] transition-all shadow-[0_0_28px_rgba(255,255,255,0.18)]"
+                      >
+                        <Check className="h-4 w-4" />
+                        <span>Yes</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleDeclineFullscreen}
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-white/20 bg-black/70 px-5 py-2.5 text-sm font-medium text-zinc-300 hover:border-white/50 hover:text-white active:scale-[0.97] transition-all"
+                      >
+                        <X className="h-4 w-4 text-zinc-400" />
+                        <span>No</span>
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Foreground Content Layer (dissolves cleanly as the water wave begins) */}
           <motion.div
@@ -493,15 +675,11 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                   )}
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
                 </span>
-                <span>
-                  {isMobile
-                    ? "MOBILE NOTICE // CURTAIN"
-                    : "TRAILER // INK CURTAIN"}
-                </span>
+                <span>{isMobile ? "MOBILE NOTICE" : "TRAILER"}</span>
               </div>
 
-              <span className="mono text-xs text-zinc-400">
-                {profile.brandMark} · {profile.handle}
+              <span className="mono text-xs text-zinc-300">
+                {profile.brandMark}
               </span>
             </div>
 
@@ -565,43 +743,83 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                 </motion.div>
               </div>
             ) : (
-              <div className="mx-auto flex w-full max-w-4xl flex-col items-center text-center space-y-8">
+              <div className="relative mx-auto flex w-full max-w-5xl flex-col items-center text-center space-y-6">
+                {/* Architectural Corner Framing Crosshairs */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none hidden md:block absolute -top-6 left-4 mono text-xs text-white/20"
+                >
+                  +
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none hidden md:block absolute -top-6 right-4 mono text-xs text-white/20"
+                >
+                  +
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none hidden md:block absolute -bottom-6 left-4 mono text-xs text-white/20"
+                >
+                  +
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none hidden md:block absolute -bottom-6 right-4 mono text-xs text-white/20"
+                >
+                  +
+                </span>
+
                 <motion.div
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#08080b] px-4 py-1.5 mono text-[11px] uppercase tracking-[0.22em] text-zinc-300"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#08080b]/90 px-4 py-1.5 mono text-[11px] uppercase tracking-[0.22em] text-zinc-300"
                 >
                   <Sparkles className="h-3 w-3 text-white" />
                   <span>{profile.roleTitle}</span>
                 </motion.div>
 
+                {/* Interactive Particle-Scattering Typographic Centerpiece */}
                 <motion.div
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
                     duration: 0.65,
                     delay: 0.08,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="space-y-3"
+                  className="w-full flex flex-col items-center space-y-2"
                 >
-                  <h1 className="text-[clamp(3.25rem,8.5vw,6.75rem)] font-semibold tracking-[-0.045em] leading-[0.94] text-white">
-                    {profile.name.split(" ")[0]}{" "}
-                    <span className="serif-italic font-normal text-zinc-200 tracking-[-0.02em]">
-                      {profile.name.split(" ")[1]}
-                    </span>
-                  </h1>
-                  <p className="mx-auto max-w-xl text-sm sm:text-base text-zinc-400 leading-relaxed">
-                    Practical LLM engineering, semantic vector search engines,
-                    and minimal interactive systems crafted in{" "}
-                    <span className="text-zinc-200">
-                      Python, React &amp; Next.js
-                    </span>
-                    .
+                  <ParticleTitle
+                    firstName={profile.name.split(" ")[0]}
+                    lastName={profile.name.split(" ")[1]}
+                  />
+
+                  <p className="mono text-[10px] uppercase tracking-[0.24em] text-zinc-500">
+                    Hover name to scatter particles
                   </p>
                 </motion.div>
 
+                <motion.p
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.55,
+                    delay: 0.12,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="mx-auto max-w-xl text-sm sm:text-base text-zinc-400 leading-relaxed"
+                >
+                  Practical LLM engineering, semantic vector search engines,
+                  and minimal interactive systems crafted in{" "}
+                  <span className="text-zinc-200">
+                    Python, React &amp; Next.js
+                  </span>
+                  .
+                </motion.p>
+
+                {/* Animated Get in Button (3s Pop + Halo + Cute Hover Smile) */}
                 <motion.div
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -610,10 +828,9 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                     delay: 0.16,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="pt-2 inline-flex items-center justify-center"
+                  className="pt-1 inline-flex items-center justify-center"
                 >
                   <div className="relative inline-flex items-center">
-                    {/* Expanding halo ring on each 3-second pop */}
                     {popTick > 0 && !prefersReducedMotion && (
                       <motion.span
                         key={`getin-ring-${popTick}`}
@@ -642,7 +859,6 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                         whileTap={{ scale: 0.96 }}
                         className="group relative grid place-items-center rounded-full border border-white/25 bg-[#0b0b0e] hover:border-white/60 hover:bg-[#111115] hover:shadow-[0_0_24px_rgba(255,255,255,0.16)] pl-7 pr-3 py-2.5 text-sm sm:text-base font-semibold tracking-tight text-zinc-100 transition-colors"
                       >
-                        {/* Invisible spacer keeps exact pill width on hover swap */}
                         <span
                           aria-hidden="true"
                           className="col-start-1 row-start-1 inline-flex items-center gap-3.5 opacity-0 pointer-events-none select-none"
@@ -694,22 +910,6 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                     </motion.div>
                   </div>
                 </motion.div>
-
-                <motion.div
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: 0.22,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/[0.09] bg-[#07070a]/90 px-4 py-1.5 text-xs text-zinc-400"
-                >
-                  <span>Please view this in fullscreen mode by pressing</span>
-                  <kbd className="mono rounded border border-white/25 bg-black px-2 py-0.5 text-[11px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
-                    F11
-                  </kbd>
-                </motion.div>
               </div>
             )}
 
@@ -719,7 +919,7 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
               <span>
                 {isMobile
                   ? "Recommended >= 1024px Desktop"
-                  : "Click Get in to dissolve curtain"}
+                  : "Python · FAISS · LLMs · Next.js"}
               </span>
             </div>
           </motion.div>
