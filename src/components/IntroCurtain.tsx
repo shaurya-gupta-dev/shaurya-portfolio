@@ -774,7 +774,7 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#08080b]/90 px-4 py-1.5 mono text-[11px] uppercase tracking-[0.22em] text-zinc-300"
+                  className="relative z-20 inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#08080b]/90 px-4 py-1.5 mono text-[11px] uppercase tracking-[0.22em] text-zinc-300"
                 >
                   <Sparkles className="h-3 w-3 text-white" />
                   <span>{profile.roleTitle}</span>
@@ -789,14 +789,14 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                     delay: 0.08,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="w-full flex flex-col items-center space-y-2"
+                  className="relative z-10 w-full flex flex-col items-center space-y-2"
                 >
                   <ParticleTitle
                     firstName={profile.name.split(" ")[0]}
                     lastName={profile.name.split(" ")[1]}
                   />
 
-                  <p className="mono text-[10px] uppercase tracking-[0.24em] text-zinc-500">
+                  <p className="relative z-20 pointer-events-none mono text-[10px] uppercase tracking-[0.24em] text-zinc-500">
                     Hover name to scatter particles
                   </p>
                 </motion.div>
@@ -809,7 +809,7 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                     delay: 0.12,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="mx-auto max-w-xl text-sm sm:text-base text-zinc-400 leading-relaxed"
+                  className="relative z-20 pointer-events-none mx-auto max-w-xl text-sm sm:text-base text-zinc-400 leading-relaxed"
                 >
                   Practical LLM engineering, semantic vector search engines,
                   and minimal interactive systems crafted in{" "}
@@ -828,7 +828,7 @@ export const IntroCurtain = ({ onComplete }: IntroCurtainProps) => {
                     delay: 0.16,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="pt-1 inline-flex items-center justify-center"
+                  className="relative z-20 pt-1 inline-flex items-center justify-center"
                 >
                   <div className="relative inline-flex items-center">
                     {popTick > 0 && !prefersReducedMotion && (

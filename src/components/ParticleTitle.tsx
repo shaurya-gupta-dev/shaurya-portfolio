@@ -64,8 +64,12 @@ export const ParticleTitle = ({
       const octx = offscreen.getContext("2d", { willReadFrequently: true });
       if (!octx) return;
 
-      // Scale font sizes to always fit comfortably with scatter margin
-      let sansSize = Math.min(110, Math.max(54, cssWidth * 0.125));
+      // Scale font sizes using logical stage height (kept consistent with visual layout)
+      const visualStageHeight = Math.max(135, cssHeight - 120);
+      let sansSize = Math.min(
+        110,
+        Math.max(54, Math.min(cssWidth * 0.125, visualStageHeight * 0.62))
+      );
       let serifSize = sansSize * 1.07;
 
       const sansFont = (sz: number) =>
@@ -91,7 +95,7 @@ export const ParticleTitle = ({
       const m2 = octx.measureText(lastName).width;
 
       const startX = (cssWidth - (m1 + m2)) / 2;
-      const baselineY = cssHeight * 0.56 + sansSize * 0.24;
+      const baselineY = cssHeight * 0.5 + sansSize * 0.3;
 
       // Draw firstName in Space Grotesk (#ffffff) and lastName in italic Instrument Serif (#e4e4e7)
       octx.textBaseline = "alphabetic";
@@ -137,15 +141,16 @@ export const ParticleTitle = ({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const scatterRadius = 115;
-    const springStrength = 0.078;
-    const friction = 0.82;
+    const scatterRadius = 26;
+    const springStrength = 0.022;
+    const friction = 0.91;
+    const motionSpeed = 0.5;
 
     const render = () => {
       if (cancelled) return;
 
       const ptr = pointerRef.current;
-      // Decay cursor velocity smoothly each frame
+      // Decay cursor velocity gently so wake remains smooth
       ptr.vx *= 0.86;
       ptr.vy *= 0.86;
 
@@ -163,43 +168,44 @@ export const ParticleTitle = ({
           if (distSq < scatterRadius * scatterRadius) {
             const dist = Math.sqrt(distSq) || 0.001;
             const falloff = 1 - dist / scatterRadius;
-            const push = falloff * falloff * 14.5;
+            // 5x stronger scattering force + 2x reach amplification
+            const push = (0.25 + falloff * 0.75) * 72;
 
-            // Radial push away from mouse + mouse velocity wake + subtle tangential swirl
             const nx = dx / dist;
             const ny = dy / dist;
-            const swirl = falloff * 2.2;
+            const swirl = (0.2 + falloff * 0.8) * 11;
 
             p.vx +=
               nx * push +
-              ptr.vx * falloff * 0.24 +
+              ptr.vx * (0.25 + falloff * 0.75) * 1.2 +
               Math.cos(p.jitterAngle) * swirl;
             p.vy +=
               ny * push +
-              ptr.vy * falloff * 0.24 +
+              ptr.vy * (0.25 + falloff * 0.75) * 1.2 +
               Math.sin(p.jitterAngle) * swirl;
           }
         }
 
-        // Elastic spring restoration back to glyph coordinate
+        // Slow, dreamy elastic restoration back to glyph coordinate
         p.vx += (p.homeX - p.x) * springStrength;
         p.vy += (p.homeY - p.y) * springStrength;
         p.vx *= friction;
         p.vy *= friction;
 
-        p.x += p.vx;
-        p.y += p.vy;
+        // Half speed motion integration
+        p.x += p.vx * motionSpeed;
+        p.y += p.vy * motionSpeed;
 
         const dispSq = (p.x - p.homeX) ** 2 + (p.y - p.homeY) ** 2;
         const scattered = dispSq > 9;
 
         if (scattered) {
-          const speedBoost = Math.min(1, Math.sqrt(dispSq) / 45);
+          const speedBoost = Math.min(1, Math.sqrt(dispSq) / 90);
           ctx.fillStyle = `rgba(255, 255, 255, ${(
             p.baseAlpha *
-            (0.65 + 0.35 * (1 - speedBoost * 0.5))
+            (0.62 + 0.38 * (1 - speedBoost * 0.45))
           ).toFixed(2)})`;
-          const s = p.size * (0.95 + speedBoost * 0.35);
+          const s = p.size * (0.95 + speedBoost * 0.4);
           ctx.fillRect(p.x - s * 0.5, p.y - s * 0.5, s, s);
         } else {
           ctx.fillStyle =
@@ -283,7 +289,7 @@ export const ParticleTitle = ({
     <div
       ref={wrapperRef}
       data-particle-title="true"
-      className={`relative w-full max-w-4xl h-[135px] sm:h-[168px] lg:h-[200px] flex items-center justify-center ${className}`}
+      className={`relative -my-14 sm:-my-16 w-full max-w-5xl h-[250px] sm:h-[290px] lg:h-[330px] flex items-center justify-center ${className}`}
     >
       <h1 className="sr-only">
         {firstName} {lastName}
