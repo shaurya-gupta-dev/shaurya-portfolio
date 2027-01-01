@@ -1,16 +1,18 @@
 import truthbuyImg from "@/assets/project-truthbuy.webp";
 import llmRouterImg from "@/assets/project-llm-router.webp";
-import atlasGisImg from "@/assets/project-atlas-gis.webp";
-import semanticMemoryImg from "@/assets/project-semantic-memory.webp";
+import aegisLlmImg from "@/assets/project-aegis-llm.webp";
 import eonAgentImg from "@/assets/project-eon-agent.webp";
+import slopBlockerImg from "@/assets/project-slop-blocker.webp";
+import folioImg from "@/assets/project-folio.webp";
 
 export type ProjectTier = "flagship" | "supporting" | "roadmap";
 export type PlaygroundType =
-  | "truthbuy"
+  | "buywise"
   | "llm-router"
+  | "aegis-llm"
+  | "ira"
   | "atlas"
-  | "semantic-memory"
-  | "eon";
+  | "semantic-memory";
 
 export interface ArchitectureNode {
   id: string;
@@ -52,241 +54,272 @@ export interface Project {
 export const projects: Project[] = [
   {
     id: "01",
-    slug: "truthbuy",
-    title: "TruthBuy",
-    subtitle: "AI Product Research Assistant",
+    slug: "buywise",
+    title: "BuyWise",
+    subtitle: "AI Product Forensic & Trust Engine",
     tier: "flagship",
     status: "Flagship",
     priority: "Top Priority",
     image: truthbuyImg,
     description:
-      "An AI-powered product research tool that ingests product URLs, extracts verified specs & sentiment signals, and delivers structured pre-purchase verdicts.",
-    longDescription: `TruthBuy eliminates tab fatigue and marketing noise when evaluating products online. Drop in a product URL and TruthBuy runs an automated extraction and LLM synthesis pipeline to surface trade-offs, red flags, and clarity before you buy.
+      "AI shopping intelligence platform pairing a Multi-Tier Proxy Engine, Cheerio forensic extractor, Composite Trust Scoring (0–100), cross-platform arbitrage, and Groq LPU synthesis with zero data retention.",
+    longDescription: `BuyWise turns noisy e-commerce listings into structured buyer clarity. Paste any product URL and the engine runs forensic extraction, statistical fake-review auditing, dual price-history telemetry, and grounded LLM synthesis powered by Groq LPU.
 
-## Core Pipeline
-- Accepts raw product links and normalizes metadata, pricing signals, and feature claims
-- Runs structured information extraction to isolate real specifications from promotional fluff
-- Prompts an LLM reasoning workflow to synthesize balanced pros, caveats, and buyer fit
-- Presents an interactive web summary built for rapid pre-purchase decisions
+## Core Architecture
+- **Multi-Tier Proxy Engine**: Resilient Direct → ZenRows → ScraperAPI fallback chain with Cheerio HTML parsing for resilient extraction across e-commerce listings
+- **Composite Trust Score (0–100)**: Deterministic scoring weighted across 60% sentiment consistency, 25% fake-review flag penalties, and 15% star-distribution integrity
+- **Groq LPU Inference (\`openai/gpt-oss-120b\`)**: Rapid pros/cons synthesis, buyer photo surfacing, live offer extraction, and a grounded Q&A assistant (\`/api/analyze\`, \`/api/chat\`)
+- **Price & Arbitrage Intelligence**: Interactive Dual Price History (\`1M / 3M / 6M / 1Y\`), side-by-side comparison (\`/api/compare\`), and Amazon ⇄ Flipkart cross-platform price lookup
 
-## Engineering Focus
-- Python backend orchestration paired with REST API integration
-- Resilient parsing and extraction workflows across varied product page structures
-- Deterministic structured prompting so model outputs remain comparable and scannable`,
-    tech: ["Python", "LLM APIs", "Info Extraction", "Web App", "REST APIs"],
+## Engineering & Privacy
+- React 19 + Vite frontend communicating with an Express 5 REST backend protected by rate-limiting middleware
+- Zero Data Retention design: analyzed URLs and ephemeral chat sessions are never stored in persistent user profiles`,
+    tech: ["React 19", "Express 5", "Groq LPU", "Cheerio", "REST APIs"],
     showcases: [
-      "Python",
-      "APIs",
-      "LLM integration",
-      "Web development",
-      "Information extraction",
-      "AI workflows",
+      "Groq LPU Inference",
+      "Composite Trust Scoring",
+      "Multi-Tier Scraping",
+      "Full-Stack React 19",
+      "Zero Data Retention",
     ],
-    github: "https://github.com/shaurya-gupta-dev",
+    github: "https://github.com/shaurya-gupta-dev/Buywise",
+    demo: "https://buywise-production.vercel.app",
     featured: true,
     year: "2026",
-    playgroundType: "truthbuy",
+    playgroundType: "buywise",
     architecture: {
       nodes: [
-        { id: "url", label: "Product URL", sublabel: "Link Ingestion", layer: "input" },
-        { id: "extract", label: "Extractor Engine", sublabel: "Python Parser", layer: "core" },
-        { id: "llm", label: "LLM Synthesis", sublabel: "Structured Prompting", layer: "data" },
-        { id: "verdict", label: "Buyer Verdict", sublabel: "Trade-offs & Score", layer: "output" },
+        { id: "url", label: "Product URL", sublabel: "Amazon / Flipkart", layer: "input" },
+        { id: "proxy", label: "Multi-Tier Proxy", sublabel: "Direct · ZenRows · ScraperAPI", layer: "core" },
+        { id: "forensics", label: "Trust & Price Engine", sublabel: "60/25/15 Audit + Groq LPU", layer: "data" },
+        { id: "verdict", label: "Buyer Verdict", sublabel: "Trust Score & Grounded Chat", layer: "output" },
       ],
       edges: [
-        { from: "url", to: "extract", label: "Fetch" },
-        { from: "extract", to: "llm", label: "Clean Specs" },
-        { from: "llm", to: "verdict", label: "Structured JSON" },
+        { from: "url", to: "proxy", label: "/api/analyze" },
+        { from: "proxy", to: "forensics", label: "Cheerio DOM" },
+        { from: "forensics", to: "verdict", label: "Zero-Retention JSON" },
       ],
     },
   },
   {
     id: "02",
-    slug: "llm-router-proxy",
-    title: "LLM Router & Proxy",
-    subtitle: "Centralized Gateway & Mobile Dashboard",
+    slug: "llm-router",
+    title: "LLM Router",
+    subtitle: "High-Throughput Multi-Provider AI Gateway",
     tier: "flagship",
     status: "Flagship",
     image: llmRouterImg,
     description:
-      "A unified LLM proxy routing requests across multiple model providers with a responsive dashboard accessible from desktop or phone.",
-    longDescription: `Managing API keys, provider quirks, and model switching across projects gets messy fast. The LLM Router & Proxy Dashboard centralizes multi-provider inference behind a single consistent API gateway.
+      "Local Python 3.10+ & FastAPI proxy unifying 40+ AI providers and Ollama runtimes behind OpenAI & Anthropic schemas with cascading failover and Nx round-robin key pooling.",
+    longDescription: `Managing fragmented provider SDKs, rate-limit spikes, and API keys slows down every AI build. LLM Router acts as a single local high-throughput control plane translating seamlessly across 40+ hosted providers and local runtimes.
 
-## System Capabilities
-- Single unified endpoint dispatching prompts to configured model providers
-- Centralized routing rules to balance latency, capability, and cost
-- Mobile-accessible dashboard for monitoring routes and testing endpoints on the go
-- Clean separation between client applications and upstream provider credentials
+## Gateway Capabilities
+- **Dual Protocol Endpoints**: Exposes Anthropic Messages (\`/v1/messages\` with SSE streaming and tool calling) alongside OpenAI Chat Completions (\`/v1/chat/completions\`)
+- **Cascading Failover Circuit Breaker**: Automatically catches HTTP \`429\` rate limits and \`5xx\` upstream outages, tripping adaptive cooldowns defined in \`config/config.yaml\` and rerouting mid-flight
+- **Multi-Key Round-Robin Pooling**: Rotates across pooled API keys to scale free-tier throughput by \`Nx\`, while placing dead \`403\` keys into automatic 24-hour quarantine
+- **40+ Providers & Local Runtimes**: Unified model routing across cloud endpoints and local Ollama/Custom inference servers
 
 ## Engineering Focus
-- Backend API gateway engineering in Python
-- Provider abstraction layer normalizing request and response payloads
-- System design geared toward reliability and multi-device control`,
-    tech: ["Python", "API Gateway", "LLM Routing", "System Design", "Dashboard"],
+- Async Python 3.10+ and FastAPI gateway architecture engineered for low-overhead streaming
+- Decoupled YAML routing policies separating client tooling from upstream provider churn`,
+    tech: ["Python 3.10+", "FastAPI", "Anthropic/OpenAI API", "SSE", "Ollama"],
     showcases: [
-      "API development",
-      "Python",
-      "Backend engineering",
-      "LLM integration",
-      "System design",
+      "40+ Provider Gateway",
+      "Cascading Failover",
+      "Nx Key Pooling",
+      "SSE & Tool Calling",
+      "FastAPI Architecture",
     ],
-    github: "https://github.com/shaurya-gupta-dev",
+    github: "https://github.com/shaurya-gupta-dev/LLM-Router-Main",
     featured: true,
     year: "2026",
     playgroundType: "llm-router",
     architecture: {
       nodes: [
-        { id: "client", label: "Client / Phone", sublabel: "Unified Request", layer: "input" },
-        { id: "proxy", label: "Python Router", sublabel: "Policy & Auth", layer: "core" },
-        { id: "providers", label: "Model Providers", sublabel: "Multi-LLM Pool", layer: "data" },
-        { id: "dash", label: "Control Dashboard", sublabel: "Health & Telemetry", layer: "output" },
+        { id: "client", label: "AI Client / IDE", sublabel: "/v1/messages · /chat", layer: "input" },
+        { id: "gateway", label: "FastAPI Router", sublabel: "Circuit Breaker & Cooldowns", layer: "core" },
+        { id: "keys", label: "Key Pool & YAML", sublabel: "Round-Robin · 24h Quarantine", layer: "data" },
+        { id: "providers", label: "40+ Providers / Ollama", sublabel: "Cascading Fallback Stream", layer: "output" },
       ],
       edges: [
-        { from: "client", to: "proxy", label: "REST API" },
-        { from: "proxy", to: "providers", label: "Dispatch" },
-        { from: "proxy", to: "dash", label: "Metrics" },
+        { from: "client", to: "gateway", label: "OpenAI / Anthropic" },
+        { from: "gateway", to: "keys", label: "Policy Check" },
+        { from: "keys", to: "providers", label: "Failover Route" },
       ],
     },
   },
   {
     id: "03",
-    slug: "atlas-gis-disaster",
-    title: "ATLAS GIS",
-    subtitle: "SIH 2026 Disaster Management Platform",
+    slug: "aegis-llm",
+    title: "AegisLLM",
+    subtitle: "In-Browser Zero-Trust AI Firewall",
     tier: "flagship",
     status: "Flagship",
-    image: atlasGisImg,
+    image: aegisLlmImg,
     description:
-      "Smart India Hackathon 2026 team platform unifying geospatial hazard layers and disaster telemetry from NDEM, Bhuvan, and NDMA.",
-    longDescription: `ATLAS was built for Smart India Hackathon (SIH) 2026 to bridge fragmented emergency geospatial datasets into an actionable situational platform for disaster response teams.
+      "TypeScript Manifest V3 browser firewall scanning Gemini & Claude prompts in 150ms with Regex + Luhn + Entropy checks, isolated Shadow DOM redaction, and wire-level interception.",
+    longDescription: `Developers routinely paste API tokens, database strings, and PII straight into AI chat windows before thinking twice. AegisLLM intercepts sensitive data inside Chrome/Brave before a single byte leaves the tab.
 
-## Geospatial & Data Integration
-- Aggregates hazard and earth-observation feeds referencing NDEM, ISRO Bhuvan, and NDMA sources
-- Layers risk zones, satellite overlays, and response coordinates into a coherent GIS view
-- Designed around rapid crisis triage and clear visual hierarchy under pressure
+## Zero-Trust Detection & Interception
+- **150ms Deterministic Scanner**: Combines Regex pattern matching, Luhn checksum verification, and Shannon Entropy analysis locally on debounced editor input across Google Gemini (\`Quill .ql-editor\`) and Anthropic Claude (\`ProseMirror\`)
+- **Isolated Shadow DOM Spatial UI**: Renders an encapsulated \`#aegis-privacy-root\` frosted-glass pill outside host CSS cascade with instant \`[Redact]\`, \`[Leave as is]\`, and \`[Redact All]\` actions
+- **MAIN-World Wire Interceptor**: Hooks \`fetch\` and \`XMLHttpRequest\`—including Gemini's \`batchexecute\` RPC payload—guaranteeing that no secret chosen for replacement ever appears on the outgoing network wire
+- **In-Memory Session Vault & Cloud Governance**: Substitutes deterministic placeholder tokens locally without disk persistence, paired with AWS S3 signed rule distribution, opt-in Lambda/DynamoDB telemetry, and an Amazon Comprehend evaluation benchmark
 
-## Leadership & Teamwork
-- Coordinated data integration across team members and backend/frontend boundaries
-- Translated complex institutional geospatial formats into usable application workflows`,
-    tech: ["GIS", "Geospatial Data", "NDEM / Bhuvan", "NDMA", "Team Lead"],
+## Verification
+- Built in strict TypeScript 5.7.2 as a Manifest V3 extension backed by \`168\` passing tests`,
+    tech: ["TypeScript 5.7", "Manifest V3", "Shadow DOM", "Wire Hook", "AWS"],
     showcases: [
-      "GIS",
-      "Data integration",
-      "Problem-solving",
-      "Teamwork",
-      "Technical leadership",
+      "Regex + Luhn + Entropy",
+      "Shadow DOM Isolation",
+      "MAIN-World Wire Intercept",
+      "168 Automated Tests",
+      "AI Security & Governance",
     ],
-    github: "https://github.com/shaurya-gupta-dev",
+    github: "https://github.com/shaurya-gupta-dev/AegisLLM",
     featured: true,
     year: "2026",
-    playgroundType: "atlas",
+    playgroundType: "aegis-llm",
     architecture: {
       nodes: [
-        { id: "sources", label: "NDEM · Bhuvan · NDMA", sublabel: "Geo & Hazard Feeds", layer: "input" },
-        { id: "ingest", label: "Geo Normalizer", sublabel: "Layer Alignment", layer: "core" },
-        { id: "spatial", label: "Spatial Index", sublabel: "Risk & Relief Zones", layer: "data" },
-        { id: "ops", label: "ATLAS Command Map", sublabel: "Live Situational UI", layer: "output" },
+        { id: "editor", label: "Gemini / Claude DOM", sublabel: "Quill · ProseMirror (150ms)", layer: "input" },
+        { id: "scanner", label: "Deterministic Engine", sublabel: "Regex · Luhn · Entropy", layer: "core" },
+        { id: "vault", label: "Shadow DOM & Vault", sublabel: "#aegis-privacy-root", layer: "data" },
+        { id: "wire", label: "MAIN-World Hook", sublabel: "fetch / XHR / batchexecute", layer: "output" },
       ],
       edges: [
-        { from: "sources", to: "ingest", label: "Geo Feeds" },
-        { from: "ingest", to: "spatial", label: "Layers" },
-        { from: "spatial", to: "ops", label: "Render" },
+        { from: "editor", to: "scanner", label: "Local Scan" },
+        { from: "scanner", to: "vault", label: "Redact Token" },
+        { from: "vault", to: "wire", label: "Clean Payload" },
       ],
     },
   },
   {
     id: "04",
-    slug: "semantic-memory-engine",
-    title: "Semantic Memory Engine",
-    subtitle: "FAISS Vector Storage & Retrieval",
+    slug: "ira",
+    title: "IRA",
+    subtitle: "Intelligent Reasoning & Personal Assistant",
     tier: "flagship",
-    status: "Flagship",
-    image: semanticMemoryImg,
+    status: "Active Architecture",
+    image: eonAgentImg,
     description:
-      "A standalone FAISS-powered memory engine demonstrating how AI applications embed, index, and retrieve semantically relevant context.",
-    longDescription: `Stateless prompts forget everything between turns. The Semantic Memory Engine turns raw notes, facts, and conversation traces into dense vector representations indexed by FAISS for fast similarity lookup.
+      "Personal AI assistant architecture unifying task planning, tool execution, persistent contextual memory, and adaptive conversational orchestration.",
+    longDescription: `IRA (built under the active \`EDITH\` repository) explores moving personal AI beyond stateless single-turn chat into an orchestrated assistant capable of structured planning, tool use, and coherent long-horizon context.
 
-## How It Works
-- Encodes text memories into dense embedding vectors
-- Builds and queries a FAISS similarity index for nearest-neighbor semantic recall
-- Returns ranked contextual memories with distance/similarity scores ready for prompt injection
-
-## Why Standalone?
-- Isolates vector memory mechanics from larger agent wrappers so retrieval behavior can be inspected, benchmarked, and reused cleanly across AI apps.`,
-    tech: ["Python", "FAISS", "Embeddings", "Vector Search", "Retrieval"],
+## Core Pillars
+- **Task Decomposition & Planning**: Breaks multi-step user requests into sequential tool invocations and verification passes
+- **Memory-Backed Context**: Maintains continuity across ongoing sessions so preferences, context, and recurring workflows stay grounded
+- **Modular Tool Layer**: Connects reasoning flows with local automation scripts, external APIs, and structured responses
+- **Private Active Build**: Actively iterated in a private repository as foundational agent, retrieval, and execution modules evolve`,
+    tech: ["Python", "Agentic AI", "Tool Calling", "Memory Systems", "Orchestration"],
     showcases: [
-      "Python",
-      "Embeddings",
-      "FAISS",
-      "Vector search",
-      "Semantic retrieval",
+      "Autonomous Planning",
+      "Tool Dispatch",
+      "Contextual Memory",
+      "Agent Orchestration",
     ],
-    github: "https://github.com/shaurya-gupta-dev",
+    github: "https://github.com/crx-shaurya/EDITH",
     featured: true,
     year: "2026",
-    playgroundType: "semantic-memory",
+    playgroundType: "ira",
     architecture: {
       nodes: [
-        { id: "text", label: "Raw Memories & Query", sublabel: "Text Input", layer: "input" },
-        { id: "embed", label: "Embedding Encoder", sublabel: "Dense Vectors", layer: "core" },
-        { id: "faiss", label: "FAISS Index", sublabel: "Similarity Search", layer: "data" },
-        { id: "recall", label: "Top-K Context", sublabel: "Ranked Recall", layer: "output" },
+        { id: "intent", label: "User Intent", sublabel: "Command / Context", layer: "input" },
+        { id: "planner", label: "IRA Orchestrator", sublabel: "Plan & Persona Loop", layer: "core" },
+        { id: "memory", label: "Tools & Memory", sublabel: "Actions + Context Store", layer: "data" },
+        { id: "output", label: "Grounded Execution", sublabel: "Verified Response", layer: "output" },
       ],
       edges: [
-        { from: "text", to: "embed", label: "Encode" },
-        { from: "embed", to: "faiss", label: "Index / Query" },
-        { from: "faiss", to: "recall", label: "Top-K" },
+        { from: "intent", to: "planner", label: "Interpret" },
+        { from: "planner", to: "memory", label: "Dispatch" },
+        { from: "memory", to: "output", label: "Synthesize" },
       ],
     },
   },
   {
     id: "05",
-    slug: "eon-personal-ai",
-    title: "EON Assistant",
-    subtitle: "Orchestrated Personal AI Agent",
+    slug: "ai-slop-blocker",
+    title: "AI Slop Blocker",
+    subtitle: "Feed Hygiene & Synthetic Content Filter",
     tier: "flagship",
-    status: "Active Architecture",
-    image: eonAgentImg,
+    status: "Flagship",
+    image: slopBlockerImg,
     description:
-      "A personal AI assistant architecture combining planning loops, tool execution, persistent semantic memory, and a consistent persona.",
-    longDescription: `EON explores what happens when an assistant moves beyond single-turn Q&A into an orchestrated system with persistent memory, tools, and deliberate planning.
+      "Browser-level signal filter designed to detect, quarantine, and mute repetitive low-effort AI-generated slop across social feeds and reading surfaces.",
+    longDescription: `Modern feeds are increasingly flooded with templated, engagement-bait synthetic threads and shallow AI-generated filler. AI Slop Blocker restores signal-to-noise by inspecting feed items right inside the browser.
 
-## Current Stage
-- Actively being implemented from architecture into working agent modules (highlighted transparently as an active build while full execution modules mature).
-
-## Architectural Pillars
-- **Planning Loop**: Decomposes user intent into verifiable action steps
-- **Tool Calling**: Dispatches Python utilities, search, and system actions
-- **Memory Integration**: Reads and writes long-term user context via vector recall
-- **Consistent Personality**: Maintains a grounded, direct interaction style across sessions`,
-    tech: ["Agentic AI", "LLMs", "Tool Calling", "Memory Systems", "Python"],
+## Core Design Goals
+- **Real-Time DOM Filtering**: Observes dynamic feed mutations and evaluates candidate posts before they clutter the viewport
+- **Pattern & Heuristic Scoring**: Flags telltale repetitive structures, engagement templates, and synthetic noise cues locally
+- **Clean Intervention Modes**: Gives readers configurable mute/blur controls without breaking native scrolling or feed performance
+- **Lightweight Execution**: Built for fast client-side execution so feed browsing stays responsive`,
+    tech: ["JavaScript", "TypeScript", "Browser Extension", "DOM Observer", "Heuristics"],
     showcases: [
-      "Agentic AI",
-      "LLMs",
-      "Tool calling",
-      "Memory systems",
-      "Orchestration",
+      "Client-Side Filtering",
+      "Feed Signal Hygiene",
+      "DOM Mutation Pipeline",
+      "Zero-Lag Browser UX",
     ],
-    github: "https://github.com/shaurya-gupta-dev",
+    github: "https://github.com/shaurya-gupta-dev/AI-Slop-Blocker",
     featured: true,
     year: "2026",
-    playgroundType: "eon",
     architecture: {
       nodes: [
-        { id: "intent", label: "User Intent", sublabel: "Voice / Text", layer: "input" },
-        { id: "planner", label: "EON Orchestrator", sublabel: "Reasoning & Persona", layer: "core" },
-        { id: "tools", label: "Tools & Memory", sublabel: "Actions + Vector Recall", layer: "data" },
-        { id: "result", label: "Grounded Action", sublabel: "Verified Response", layer: "output" },
+        { id: "feed", label: "Live Social DOM", sublabel: "Mutation Observer", layer: "input" },
+        { id: "heuristics", label: "Signal Classifier", sublabel: "Pattern & Cadence Rules", layer: "core" },
+        { id: "policy", label: "Filter Gate", sublabel: "Mute · Collapse · Allow", layer: "data" },
+        { id: "viewport", label: "Clean Feed", sublabel: "Human Signal First", layer: "output" },
       ],
       edges: [
-        { from: "intent", to: "planner", label: "Parse" },
-        { from: "planner", to: "tools", label: "Invoke" },
-        { from: "tools", to: "result", label: "Synthesize" },
+        { from: "feed", to: "heuristics", label: "Scan Node" },
+        { from: "heuristics", to: "policy", label: "Confidence" },
+        { from: "policy", to: "viewport", label: "Render Clean" },
       ],
     },
   },
   {
     id: "06",
+    slug: "folio",
+    title: "Folio",
+    subtitle: "Personal Finance & Cashflow Workspace",
+    tier: "flagship",
+    status: "Flagship",
+    image: folioImg,
+    description:
+      "Minimalist personal finance application built for fast expense tracking, category clarity, budget discipline, and responsive visual cashflow analytics.",
+    longDescription: `Most finance trackers bury simple daily awareness underneath cluttered spreadsheets and noisy upsells. Folio (\`finances-app\`) focuses on fast entry, crisp category breakdowns, and immediate cashflow visibility.
+
+## Application Focus
+- **Clean Ledger & Categories**: Organized income and expense tracking designed around effortless everyday logging
+- **Visual Budget Clarity**: Surfaces monthly burn rates, category allocations, and net balance trends in a calm editorial layout
+- **Full-Stack Architecture**: Modular frontend components paired with structured API persistence and validation
+- **Responsive Experience**: Designed to stay fast and scannable across desktop and mobile viewports`,
+    tech: ["React", "TypeScript", "REST APIs", "Finance UI", "Full-Stack"],
+    showcases: [
+      "Full-Stack Product",
+      "Ledger Modeling",
+      "Cashflow Visualization",
+      "Responsive UI Craft",
+    ],
+    github: "https://github.com/shaurya-gupta-dev/finances-app",
+    featured: true,
+    year: "2026",
+    architecture: {
+      nodes: [
+        { id: "entry", label: "Ledger Input", sublabel: "Income · Expense · Tags", layer: "input" },
+        { id: "engine", label: "Budget Engine", sublabel: "Aggregation & Rules", layer: "core" },
+        { id: "store", label: "Account Store", sublabel: "Structured Persistence", layer: "data" },
+        { id: "ui", label: "Folio Dashboard", sublabel: "Cashflow & Trends", layer: "output" },
+      ],
+      edges: [
+        { from: "entry", to: "engine", label: "Validate" },
+        { from: "engine", to: "store", label: "Persist" },
+        { from: "store", to: "ui", label: "Visualize" },
+      ],
+    },
+  },
+  {
+    id: "07",
     slug: "deepseek-r1-chatbot",
     title: "DeepSeek-R1 Python Chatbot",
     subtitle: "Hugging Face Reasoning Model Integration",
@@ -307,7 +340,7 @@ export const projects: Project[] = [
     year: "2025",
   },
   {
-    id: "07",
+    id: "08",
     slug: "voice-assistant-prototype",
     title: "Voice Assistant Prototype",
     subtitle: "Wake-Word, Whisper STT & Text-to-Speech",
@@ -333,7 +366,7 @@ export const projects: Project[] = [
     year: "2025",
   },
   {
-    id: "08",
+    id: "09",
     slug: "ai-content-toolkit",
     title: "AI Content Toolkit",
     subtitle: "Unified Caption, Hashtag & Script Suite",
@@ -358,7 +391,7 @@ export const projects: Project[] = [
     year: "2025",
   },
   {
-    id: "09",
+    id: "10",
     slug: "aws-debugging-automation",
     title: "AWS Debugging & Verification",
     subtitle: "Cloud Diagnostic & Health Workflows",
@@ -383,7 +416,7 @@ export const projects: Project[] = [
     year: "2025",
   },
   {
-    id: "10",
+    id: "11",
     slug: "prompt-eval-bench",
     title: "Prompt Eval & JSON Bench",
     subtitle: "Deterministic Prompt & Schema Harness",
@@ -408,59 +441,51 @@ export const projects: Project[] = [
     year: "2025",
   },
   {
-    id: "11",
-    slug: "flask-jwt-auth",
-    title: "Flask JWT Auth Microservice",
-    subtitle: "Stateless Token & Role API Boilerplate",
-    tier: "supporting",
-    status: "Supporting Build",
-    description:
-      "Modular Flask REST authentication service implementing access/refresh JWT rotation, route guards, and rate-limited endpoints.",
-    longDescription: `A clean backend foundation demonstrating stateless authentication and secure API boundary design in Python and Flask.
-
-## Pipeline Highlights
-- Issues signed short-lived access tokens paired with rotating refresh tokens
-- Decorator-driven route protection and role claim verification
-- Structured JSON error responses for clean frontend integration`,
-    tech: ["Python", "Flask", "JWT", "REST APIs", "Auth"],
-    showcases: [
-      "Flask",
-      "JWT",
-      "Authentication fundamentals",
-      "REST API development",
-    ],
-    github: "https://github.com/shaurya-gupta-dev",
-    featured: false,
-    year: "2025",
-  },
-  {
     id: "12",
-    slug: "vector-chunking-visualizer",
-    title: "Vector Chunking Visualizer",
-    subtitle: "Embedding Overlap & FAISS Recall Sandbox",
+    slug: "atlas-gis-disaster",
+    title: "ATLAS GIS",
+    subtitle: "SIH 2026 Disaster Management Platform",
     tier: "supporting",
     status: "Supporting Build",
     description:
-      "Interactive demo contrasting fixed-window vs. semantic text splitting against FAISS cosine similarity top-k retrieval.",
-    longDescription: `Companion experiment to the Semantic Memory Engine showing how chunk boundaries directly impact vector search recall.
+      "Smart India Hackathon 2026 team platform unifying geospatial hazard layers and disaster telemetry from NDEM, Bhuvan, and NDMA.",
+    longDescription: `ATLAS was built for Smart India Hackathon (SIH) 2026 to bridge fragmented emergency geospatial datasets into an actionable situational platform for disaster response teams.
 
-## Core Experiments
-- Side-by-side inspection of token overlap, sentence splitting, and chunk sizes
-- Real-time FAISS nearest-neighbor scoring across query variations
-- Helps tune retrieval precision before wiring full RAG pipelines`,
-    tech: ["Python", "FAISS", "Embeddings", "React.js", "Vector Search"],
-    showcases: [
-      "Embeddings",
-      "Vector search",
-      "FAISS",
-      "Technical prototyping",
-    ],
+## Geospatial & Data Integration
+- Aggregates hazard and earth-observation feeds referencing NDEM, ISRO Bhuvan, and NDMA sources
+- Layers risk zones, satellite overlays, and response coordinates into a coherent GIS view
+- Designed around rapid crisis triage and clear visual hierarchy under pressure`,
+    tech: ["GIS", "Geospatial Data", "NDEM / Bhuvan", "NDMA", "Team Lead"],
+    showcases: ["GIS", "Data integration", "Problem-solving", "Team leadership"],
     github: "https://github.com/shaurya-gupta-dev",
     featured: false,
     year: "2026",
+    playgroundType: "atlas",
   },
   {
     id: "13",
+    slug: "semantic-memory-engine",
+    title: "Semantic Memory Engine",
+    subtitle: "FAISS Vector Retrieval & Contextual Recall",
+    tier: "supporting",
+    status: "Supporting Build",
+    description:
+      "Standalone FAISS vector memory system enabling AI applications to encode, index, and retrieve semantically relevant context in milliseconds.",
+    longDescription: `Built to explore how AI systems retain and recall meaning rather than relying on fragile keyword matching.
+
+## Pipeline Architecture
+- Encodes text memories into dense embeddings using pretrained transformer encoders
+- Indexes high-dimensional vectors inside FAISS for sub-millisecond similarity search
+- Returns ranked top-k contextual slices ready for downstream LLM grounding`,
+    tech: ["Python", "FAISS", "Embeddings", "Vector Search", "RAG"],
+    showcases: ["Python", "Embeddings", "FAISS", "Vector search"],
+    github: "https://github.com/shaurya-gupta-dev",
+    featured: false,
+    year: "2026",
+    playgroundType: "semantic-memory",
+  },
+  {
+    id: "14",
     slug: "streaming-sse-chat",
     title: "Streaming SSE Chat UI",
     subtitle: "Token-by-Token Next.js & Flask Bridge",
@@ -485,7 +510,7 @@ export const projects: Project[] = [
     year: "2026",
   },
   {
-    id: "14",
+    id: "15",
     slug: "codebase-context-packer",
     title: "Codebase Context Packer",
     subtitle: "Token-Budgeted Repo Prompt Compiler",
@@ -510,7 +535,7 @@ export const projects: Project[] = [
     year: "2026",
   },
   {
-    id: "15",
+    id: "16",
     slug: "document-intelligence-system",
     title: "Document Intelligence System",
     subtitle: "RAG PDF Q&A with Grounded Citations",
@@ -537,7 +562,7 @@ export const projects: Project[] = [
     year: "Next",
   },
   {
-    id: "16",
+    id: "17",
     slug: "multi-agent-research-system",
     title: "Multi-Agent Research System",
     subtitle: "LangGraph Orchestrated Research & Reports",
@@ -562,7 +587,7 @@ export const projects: Project[] = [
     year: "Next",
   },
   {
-    id: "17",
+    id: "18",
     slug: "ml-model-training-evaluation",
     title: "ML Training & Evaluation Lab",
     subtitle: "PyTorch Experiments & Mathematical Breakdown",

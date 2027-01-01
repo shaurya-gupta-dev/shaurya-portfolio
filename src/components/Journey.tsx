@@ -30,7 +30,7 @@ const Journey = () => {
               Timeline
             </h2>
             <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
-              From Python scripts in 2021 to semantic memory, LLM routing, and SIH 2026 GIS architecture.
+              From curiosity in 2023 to autonomous AI systems, unified routing gateways, and browser security architecture.
             </p>
           </DirectionalReveal>
 
@@ -40,7 +40,7 @@ const Journey = () => {
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#060607] px-3.5 py-1.5 mono text-[11px] uppercase tracking-[0.2em] text-zinc-300">
               <span className="h-1.5 w-1.5 rounded-full bg-white" />
-              <span>2021 — Present</span>
+              <span>2023 — Present</span>
             </span>
           </DirectionalReveal>
         </div>
@@ -93,7 +93,7 @@ const Journey = () => {
                       {item.year}
                     </span>
                     <span className="mono text-[10px] uppercase tracking-[0.2em] text-zinc-600 group-hover/milestone:text-zinc-400 transition-colors mt-1.5">
-                      {item.current ? "Active" : `Phase ${stepNumber}`}
+                      {item.phaseLabel ?? `Phase ${stepNumber}`}
                     </span>
                   </div>
 
@@ -141,11 +141,17 @@ const Journey = () => {
                           <span className="md:hidden mono text-xs font-medium text-white">
                             {item.year}
                           </span>
-                          {item.current && (
+                          {item.current ? (
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-white text-black px-2.5 py-0.5 mono text-[10px] font-semibold uppercase tracking-wider">
                               <span className="h-1.5 w-1.5 rounded-full bg-black" />
-                              Active
+                              {item.phaseLabel ?? "Current chapter"}
                             </span>
+                          ) : (
+                            item.phaseLabel && (
+                              <span className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 mono text-[10px] uppercase tracking-wider text-zinc-300">
+                                {item.phaseLabel}
+                              </span>
+                            )
                           )}
                           <span className="mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
                             {stepNumber} // {totalCount}
@@ -172,6 +178,26 @@ const Journey = () => {
                       <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-3xl">
                         {item.description}
                       </p>
+
+                      {item.bullets && item.bullets.length > 0 && (
+                        <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs text-zinc-300">
+                          {item.bullets.map((bullet) => (
+                            <li key={bullet} className="flex items-start gap-2">
+                              <span
+                                aria-hidden="true"
+                                className="mt-1.5 h-1 w-1 rounded-full bg-white/60 shrink-0"
+                              />
+                              <span>{bullet}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {item.quote && (
+                        <p className="mt-3.5 pt-3 border-t border-white/[0.07] serif-italic text-sm sm:text-base text-zinc-300">
+                          {item.quote}
+                        </p>
+                      )}
 
                       {item.tags && item.tags.length > 0 && (
                         <div className="flex sm:hidden flex-wrap gap-1.5 mt-3.5 pt-3 border-t border-white/[0.07]">

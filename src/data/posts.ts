@@ -1,4 +1,5 @@
 export interface Post {
+  id: string;
   slug: string;
   title: string;
   excerpt: string;
@@ -6,292 +7,131 @@ export interface Post {
   date: string;
   readTime: string;
   category: string;
+  tags: string[];
 }
 
 export const posts: Post[] = [
   {
-    slug: "why-c-matters",
-    title: "Why C Matters (Even Now)",
-    excerpt: "Understanding memory makes you dangerous. In a good way.",
-    content: `Everyone tells you to start with Python. It's beginner-friendly, they say. You'll be productive faster, they say.
+    id: "1",
+    slug: "entropy-before-the-wire",
+    title: "We Measured Entropy Before It Left the Browser. Then We Looked at What Followed.",
+    excerpt:
+      "While stress-testing local client-side scanners against live AI chat editors, one assumption broke immediately—and forced us to rethink what happens right before the wire.",
+    content: `When you intercept developer prompts inside a browser before they touch an external model endpoint, everything looks straightforward on paper.
 
-They're not wrong. But here's what they don't tell you: **starting with Python means you'll eventually have to unlearn things**.
+You run pattern matchers for key prefixes. You run Luhn verification on structured digit runs. You measure Shannon entropy across suspicious substrings to catch high-randomness tokens that regex alone misses. In clean unit tests, the pipeline behaves predictably within tens of milliseconds.
 
-## The Memory Problem
+Then we started logging real-world edge cases side by side with a secondary cloud classifier benchmark.
 
-When you write Python, you don't think about memory. Variables just... exist. You create a list, append a million items, and trust that everything will be fine.
+## Where intuition breaks
 
-\`\`\`python
-# Python doesn't care
-huge_list = [i for i in range(10000000)]
-\`\`\`
+Almost every security checklist assumes that once a suspicious token is replaced inside an editor surface and stripped from serialized state, both client and upstream see identical safety boundaries. On synthetic inputs, that held across our initial test suite.
 
-In C, you can't ignore memory. You *allocate* it. You *free* it. You understand that every variable lives somewhere physical.
+When we switched from clean test fixtures to real copy-paste workflows across rich-text editors—multiline config blocks, URL-encoded fragments, nested JSON strings, and async RPC envelopes—something unexpected showed up in the comparative telemetry.
 
-\`\`\`c
-// C makes you think
-int* arr = malloc(10000000 * sizeof(int));
-// ... use it
-free(arr);  // or face the consequences
-\`\`\`
+A specific class of everyday text passed local deterministic checks cleanly under strict latency caps, yet triggered completely disproportionate behavior downstream depending on *where* in the serialization lifecycle it was evaluated. Conversely, inputs that looked noisy at the character level behaved opposite to what standard entropy thresholds predicted once transport framing stepped in.
 
-## Why This Matters
+## Why I am not publishing the exact threshold yet
 
-1. **You understand performance** - When your Python code is slow, you'll know why
-2. **You appreciate abstractions** - Garbage collection isn't magic, it's a tradeoff
-3. **You debug better** - Segfaults teach you more than runtime errors ever will
-4. **You write better code** - Knowing the cost of operations changes how you think
+We traced the discrepancy down to a narrow interaction between how modern chat interfaces stage edits in memory, how transport hooks re-serialize request bodies, and one statistical artifact hiding inside short-string entropy curves.
 
-## The Hard Truth
+Right now, we are still validating whether the pattern holds consistently across multiple editor engines and streaming protocols before releasing the reproducible benchmark write-up and rule tuning notes.
 
-Yes, C is harder. Yes, you'll spend hours debugging pointer arithmetic. Yes, you'll question your life choices when your program crashes with no helpful error message.
-
-But when you come back to high-level languages, you'll write them differently. Better. With intention.
-
-## My Recommendation
-
-Don't start with C. But don't avoid it forever either. Once you're comfortable programming, spend a month with C. Build something small. Suffer a little.
-
-You'll thank yourself later.
-
----
-
-*Currently reading: "The C Programming Language" by K&R. Yes, the original. Yes, it's still relevant.*`,
-    date: "Dec 15, 2024",
-    readTime: "5 min",
-    category: "Programming",
+All I will say for now is this: **looking at the string inside the input box is not the same problem as looking at what actually travels down the wire.**`,
+    date: "2026-12-18",
+    readTime: "4 min read",
+    category: "Research",
+    tags: ["Research", "Security", "Entropy", "Browser Systems"],
   },
   {
-    slug: "first-month-cse",
-    title: "My First Month in CSE",
-    excerpt: "What formal education teaches you that tutorials don't.",
-    content: `I've been coding for years. Tutorials, YouTube, building projects. When I started my CS degree, I thought I'd be bored.
+    id: "2",
+    slug: "multi-provider-routing-anomaly",
+    title: "Why Adding More Providers Made Our Router Fail Differently",
+    excerpt:
+      "Running burst concurrency experiments across dozens of hosted LLM endpoints uncovered a counterintuitive tail-latency behavior that inverted our original routing assumptions.",
+    content: `Common wisdom in multi-provider AI gateway design sounds effortless: pool more keys, configure cascading failover across more endpoints, put rate-limited backends on cooldown, and reliability scales upward.
 
-I was wrong.
+During controlled gateway stress runs across multiple free-tier pools, cloud providers, and local fallbacks, that assumption held cleanly at moderate request rates. Mean response time stayed low. Zero manual intervention was required when individual accounts hit quota walls.
 
-## What I Expected
+Then we pushed concurrency past a steady threshold and watched the tail metrics instead of the averages.
 
-- Rehashing basics I already knew
-- Outdated curriculum
-- Theoretical nonsense with no practical application
+## The pattern hidden in the cooldown logs
 
-## What I Got
+Under bursty agentic workloads—where single user actions trigger fan-out tool calls and parallel streaming reads—adding *more* fallback targets did not smooth out recovery the way standard round-robin math predicts.
 
-### Structure
+Instead, past a very specific ratio of cooldown duration to upstream timeout variance, failover chains started synchronizing into a self-reinforcing rhythm we never saw in single-provider runs. Latency spikes clustered rather than flattening, and certain recovery windows became harder to predict than clean failures.
 
-Self-learning is chaotic. You jump from topic to topic based on what seems interesting or what you need for a project. 
+Even more interesting: lowering a specific retry parameter didn't fix it uniformly—under two conditions it actually swapped which metric degraded first while making total throughput appear artificially healthy.
 
-Formal education gives you a **path**. Data structures before algorithms. Discrete math before complexity analysis. There's a reason for the order.
+## Still under active investigation
 
-### The Gaps
+We have reproduced the curve across synthetic streaming workloads and captured the exact inflection zone in internal telemetry logs, alongside an experimental dampening heuristic that broke the feedback loop during early replay runs.
 
-Turns out, I had massive gaps in my knowledge. I could build a web app but couldn't explain how a hash table actually works. I used recursion but didn't understand the call stack.
+I am holding back the exact numbers, phase plots, and mitigation mechanics until we finish testing across both streaming SSE tool calls and mixed local-plus-cloud pools.
 
-College filled those gaps.
-
-### The Community
-
-Coding alone is fine. Coding with peers is better. 
-
-- Study groups that push you
-- Discussions that challenge your assumptions  
-- Friends who get excited about the same nerdy stuff
-
-### The Humility
-
-I walked in thinking I knew things. Then I met people who'd built compilers for fun. People who contributed to open source in high school. People who made me feel like a beginner again.
-
-That's healthy.
-
-## The Tradeoffs
-
-It's not all perfect:
-
-- **Pace is slow** - I still learn more from personal projects
-- **Assignments feel arbitrary** - Not everything connects to real-world work
-- **Bureaucracy exists** - Attendance, exams, schedules
-
-## The Verdict
-
-Would I recommend CS education? **Yes, with caveats**.
-
-If you're self-taught: formal education won't teach you to code better, but it will teach you to *think* better.
-
-If you're just starting: don't wait for college. Start learning now. But don't skip college either.
-
----
-
-*One month down, many more to go. Let's see how this evolves.*`,
-    date: "Nov 28, 2024",
-    readTime: "4 min",
-    category: "Personal",
+If you are building multi-key routers or agentic fan-out pipelines right now, **do not judge your failover policy by average latency alone.** The surprises only start when three healthy fallbacks agree at the worst possible millisecond.`,
+    date: "2026-12-09",
+    readTime: "4 min read",
+    category: "Research",
+    tags: ["Research", "LLM Infrastructure", "Failover", "Systems"],
   },
   {
-    slug: "building-in-public",
-    title: "Building in Public",
-    excerpt: "Why I share everything, including the failures.",
-    content: `Most people hide their work until it's perfect. I do the opposite.
+    id: "3",
+    slug: "cold-chai-and-2am-debugging",
+    title: "Late Nights, Cold Chai, and Debugging at 2 AM",
+    excerpt:
+      "What a completely ordinary Tuesday night looks like—family chatter winding down, a cup of chai gone room-temperature beside the keyboard, and the quiet clarity of stepping away.",
+    content: `Half of what people imagine about building software involves neon dashboards and dramatic breakthroughs. Most actual evenings look much smaller and a lot more ordinary.
 
-## What "Building in Public" Means
+Around 10:30 PM at home, the house finally starts slowing down. Dinner plates are cleared, somebody asks if the main gate is locked, and a half-full cup of chai sits right beside my laptop—still warm for the first twenty minutes, completely cold for the next two hours because I forgot it was even there.
 
-- Sharing work-in-progress, not just finished products
-- Documenting the journey, including mistakes
-- Being transparent about what you don't know
-- Asking for feedback early and often
+## The three-hour stubborn loop
 
-## Why I Do It
+You tell yourself you will fix *one small state edge case* before sleeping. At 11:15 PM, the build looks 98% done. By 1:20 AM, you have tested four theories, added six console logs, and convinced yourself that the browser itself must be caching ghosts.
 
-### Accountability
+That is usually the moment I hear an auto-rickshaw honk somewhere down the street outside, look at the clock, realize my chai is stone cold, and decide to just stand up and step out onto the balcony or terrace for five minutes.
 
-When you announce you're building something, you feel pressure to finish it. Public commitment > private intention.
+## What cool air fixes faster than caffeine
 
-### Feedback
+No screen, no syntax highlighting, no documentation tabs. Just cool night air, distant streetlights, and letting your shoulders drop for a few minutes.
 
-The earlier you share, the earlier you can course-correct. I've avoided weeks of wasted work because someone pointed out a flaw in my approach.
+Funny enough, almost every time I come back inside, sit down, and look at the exact same file with fresh eyes, the bug takes less than ninety seconds to spot. A stale variable name. A missing condition. Something tiny that fatigue turned into a wall.
 
-### Connection
-
-People relate to struggle more than success. Sharing your failures makes you human. It attracts others on similar journeys.
-
-### Learning
-
-Explaining what you're doing forces you to understand it deeply. Writing about a bug helps you debug it.
-
-## The Fear
-
-"But what if people judge me?"
-
-They will. Some will think you're not good enough. Some will criticize your approach.
-
-Here's the thing: **those people weren't going to help you anyway**.
-
-The people who matter—the ones who'll become collaborators, mentors, friends—they'll appreciate the transparency.
-
-## How I Do It
-
-1. **Twitter/X** - Quick updates, thoughts, screenshots
-2. **This blog** - Longer reflections
-3. **GitHub** - All code public by default
-4. **Discord communities** - Real-time feedback
-
-## The Results
-
-Since I started building in public:
-
-- Met people way more skilled than me
-- Got opportunities I wouldn't have found otherwise
-- Improved faster than when I was learning alone
-- Built a small audience that actually cares about my work
-
-## Start Small
-
-You don't need thousands of followers. Start with one post. Share what you learned today. 
-
-The audience finds you when you're consistent.
-
----
-
-*This blog is part of my "building in public" practice. Thanks for being here.*`,
-    date: "Oct 12, 2024",
-    readTime: "3 min",
-    category: "Thoughts",
+Then you commit cleanly, close the lid, rinse the cup in the kitchen quietly so nobody wakes up, and call it a night. Nothing glamorous—just a normal day ending better than it felt an hour earlier.`,
+    date: "2026-11-24",
+    readTime: "3 min read",
+    category: "Life",
+    tags: ["Daily Life", "India", "Reflections", "Chai"],
   },
   {
-    slug: "clean-code-art",
-    title: "The Art of Writing Clean Code",
-    excerpt: "Practical tips for writing code that your future self will thank you for.",
-    content: `Six months ago, I wrote some code. Yesterday, I had to modify it.
+    id: "4",
+    slug: "quiet-rhythm-of-small-routines",
+    title: "The Quiet Rhythm of Small Routines",
+    excerpt:
+      "Between morning errands, headphone walks, messy pocket notes, and noisy daytime commutes—how completely non-technical habits keep everything grounded.",
+    content: `When you spend months thinking in architectures and systems, it is surprisingly easy to forget how much of your best clarity actually comes from hours when you are not writing code at all.
 
-I couldn't understand a single line.
+For me, days feel steadier when they still have ordinary offline texture in them.
 
-This is a post about not doing that.
+## Errands, headphones, and zero hurry
 
-## What Is "Clean Code"?
+There is something oddly resetting about doing simple household runs in the afternoon—picking up groceries, waiting at a tea stall or crossing a busy market road, listening to an old playlist through half-worn earphones while nobody expects a pull request or status reply for the next forty minutes.
 
-Code that's easy to:
-- **Read** - You understand it without comments
-- **Modify** - Changes don't break everything
-- **Test** - Units are isolated and predictable
+In those gaps, thoughts untangle on their own. You do not force yourself to brainstorm; an idea for a cleaner UI interaction or a better phrasing for a note simply drops into place while you are waiting for change at a counter.
 
-## The Rules I Follow
+## Keeping a pocket notebook instead of fifty tabs
 
-### 1. Names Matter
+Over the last year I started jotting random daytime thoughts in plain short lines—sometimes half a sentence about a conversation, sometimes a rough sketch of a daily habit I want to fix, sometimes a reminder to call an old friend back instead of just texting "will call soon."
 
-\`\`\`javascript
-// Bad
-const d = new Date();
-const x = users.filter(u => u.a > 18);
+Re-reading those ordinary notes weeks later reminds me that good work does not live in a vacuum. **Sleep, fresh air, real conversations at the dinner table, and unhurried mornings** quietly decide how patient you stay when things get hard.
 
-// Good
-const currentDate = new Date();
-const adultUsers = users.filter(user => user.age > 18);
-\`\`\`
-
-Spend time on names. It's worth it.
-
-### 2. Functions Do One Thing
-
-If you can't describe what a function does without using "and", split it.
-
-\`\`\`javascript
-// Bad
-function processUserData(user) {
-  validateEmail(user.email);
-  hashPassword(user.password);
-  saveToDatabase(user);
-  sendWelcomeEmail(user);
-}
-
-// Better
-function validateUser(user) { /* ... */ }
-function securePassword(user) { /* ... */ }
-function persistUser(user) { /* ... */ }
-function welcomeUser(user) { /* ... */ }
-\`\`\`
-
-### 3. Comments Are a Last Resort
-
-If you need a comment to explain what code does, the code is too complex.
-
-\`\`\`javascript
-// Bad
-// Check if user is eligible for discount
-if (user.orders > 10 && user.years > 2 && !user.flagged) 
-
-// Good
-const isLoyalCustomer = user.orders > 10 && user.years > 2;
-const isInGoodStanding = !user.flagged;
-if (isLoyalCustomer && isInGoodStanding)
-\`\`\`
-
-### 4. Consistency Over Cleverness
-
-Clever code is fun to write and painful to read. Be boring.
-
-### 5. Delete Dead Code
-
-That function you commented out "just in case"? Delete it. Git remembers.
-
-## The Payoff
-
-Clean code isn't about being perfect. It's about:
-- Spending less time debugging
-- Onboarding others faster
-- Not hating past-you
-
-## Resources
-
-- "Clean Code" by Robert Martin
-- "A Philosophy of Software Design" by John Ousterhout
-- Code reviews from people better than you
-
----
-
-*Writing this while refactoring old code. The irony isn't lost on me.*`,
-    date: "Sep 5, 2024",
-    readTime: "6 min",
-    category: "Programming",
+Code is just one layer of the day. Living an actual normal day around it is what keeps it enjoyable.`,
+    date: "2026-11-10",
+    readTime: "3 min read",
+    category: "Life",
+    tags: ["Daily Life", "Routines", "Personal", "Perspective"],
   },
 ];
 
-export const getPostBySlug = (slug: string) => posts.find((p) => p.slug === slug);
+export const getPostBySlug = (slug: string) =>
+  posts.find((p) => p.slug === slug);

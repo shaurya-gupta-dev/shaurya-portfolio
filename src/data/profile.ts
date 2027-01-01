@@ -31,8 +31,11 @@ export interface SkillCategory {
 
 export interface JourneyMilestone {
   year: string;
+  phaseLabel?: string;
   title: string;
   description: string;
+  bullets?: string[];
+  quote?: string;
   tags?: string[];
   current?: boolean;
 }
@@ -50,20 +53,20 @@ export const profile: Profile = {
   name: "Shaurya Gupta",
   handle: "shaurya gupta",
   brandMark: "~/dev",
-  availability: "Open to work",
+  availability: "Freelancer · Open to work",
   location: "India",
   roleTitle: "AI & LLM Engineer · Full-Stack Builder",
   headline: "Intelligent systems that ship.",
   subheadline:
     "I design and engineer practical LLM applications, semantic vector search engines, modern web products in Python, React, Next.js and much more.",
   bioParagraphs: [
-    "I build end-to-end AI software where language models, embeddings, and clean product interfaces meet—from product research agents and multi-provider LLM routers to FAISS-backed semantic memory.",
-    "Alongside Python, Flask, React, and Next.js delivery, I lead team engineering such as ATLAS for SIH 2026 while deepening my foundations in RAG systems, LangGraph, PyTorch, and cloud architecture.",
+    "I build end-to-end AI systems where language models, vector retrieval, browser security, and clean interfaces meet—from BuyWise and multi-provider LLM routing gateways to AegisLLM, IRA, AI Slop Blocker, and Folio.",
+    "Across Python, FastAPI, TypeScript, React, and Next.js, my focus is moving beyond surface API wrappers toward reliable, autonomous, and privacy-respecting AI infrastructure.",
   ],
   quickFacts: [
     { label: "Focus", value: "AI & LLM Engineering" },
     { label: "Core Stack", value: "Python · Next.js · React" },
-    { label: "Availability", value: "Open to Work" },
+    { label: "Availability", value: "Freelancer · Open to Work" },
   ],
 };
 
@@ -163,40 +166,77 @@ export const skillCategories: SkillCategory[] = [
 
 export const journeyMilestones: JourneyMilestone[] = [
   {
-    year: "Now",
-    title: "AI Systems & SIH 2026 (ATLAS)",
+    year: "2027",
+    phaseLabel: "Current chapter",
+    title: "Engineering Autonomous Systems",
     description:
-      "Building TruthBuy, LLM Router & Proxy, FAISS Semantic Memory, EON agent orchestration, and leading geospatial integration on ATLAS.",
-    tags: ["LLMs", "FAISS", "GIS", "Leadership"],
+      "Focusing on building more capable and reliable intelligent systems.",
+    bullets: [
+      "Agentic AI and orchestration.",
+      "Advanced retrieval architectures.",
+      "LLM infrastructure and optimization.",
+      "AI security and governance.",
+      "Production-grade AI applications.",
+    ],
+    quote: "The goal is to engineer systems, not just integrate APIs.",
+    tags: ["Agentic AI", "RAG", "LLM Infra", "AI Security"],
     current: true,
   },
   {
-    year: "2025",
-    title: "CSE & Systems Foundations",
+    year: "2026",
+    phaseLabel: "Deep technical exploration",
+    title: "The AI Engineering Era",
     description:
-      "Strengthening C++, data structures, algorithms, and full-stack Python + React/Next.js product architecture.",
-    tags: ["C++", "DSA", "React", "Next.js"],
+      "Started studying the engineering behind modern AI systems alongside flagship builds including Eon, TruthBuy / BuyWise, LLM router & proxy infrastructure, and Team ATLAS (SIH 2026).",
+    bullets: [
+      "NumPy, PyTorch and neural networks.",
+      "Transformers and attention mechanisms.",
+      "Embeddings, semantic search and RAG.",
+      "Vector databases and FAISS.",
+      "LangGraph and agentic AI.",
+      "React, Next.js and full-stack development.",
+      "AI agents and LLM infrastructure.",
+    ],
+    quote: "From building AI applications to understanding AI architecture.",
+    tags: ["PyTorch", "FAISS", "LangGraph", "Next.js"],
+  },
+  {
+    year: "2025",
+    phaseLabel: "The shift towards AI",
+    title: "Exploring Artificial Intelligence",
+    description:
+      "Started moving beyond conventional software development.",
+    bullets: [
+      "Python-based AI experiments.",
+      "LLM APIs and integrations.",
+      "Caption, hashtag and script-generation tools.",
+      "Speech recognition and voice synthesis.",
+      "Backend development with Flask.",
+    ],
+    quote: "Began exploring how software could become intelligent.",
+    tags: ["Python", "LLM APIs", "Flask", "Speech AI"],
   },
   {
     year: "2024",
-    title: "APIs, Speech AI & Practical Tools",
-    description:
-      "Shipped Whisper/TTS voice prototypes, Hugging Face model pipelines, and developer utilities while writing in public.",
-    tags: ["Python", "Flask", "Whisper"],
+    phaseLabel: "Developer foundations",
+    title: "Learning to Build",
+    description: "Started developing practical programming skills.",
+    bullets: [
+      "Python programming.",
+      "HTML, CSS and JavaScript.",
+      "First web development experiments.",
+      "Small utility projects and automation.",
+    ],
+    tags: ["Python", "HTML", "CSS", "JavaScript"],
   },
   {
-    year: "2022–23",
-    title: "Web Foundations & First Builds",
+    year: "2023",
+    phaseLabel: "Curiosity awakens",
+    title: "The Beginning",
     description:
-      "Learned HTML5, CSS3, JavaScript, and shipped early interactive web apps.",
-    tags: ["JavaScript", "HTML5", "CSS3"],
-  },
-  {
-    year: "2021",
-    title: "Started with Python",
-    description:
-      "Wrote automation scripts and built the core programming foundation.",
-    tags: ["Python", "Automation"],
+      "The beginning of my journey into technology. Started exploring programming and discovered the possibilities of building things with code.",
+    quote: "First steps into the world of software.",
+    tags: ["Code", "Foundations"],
   },
 ];
 

@@ -19,11 +19,12 @@ import {
 import { cn } from "@/lib/utils";
 
 export type PlaygroundType =
-  | "truthbuy"
+  | "buywise"
   | "llm-router"
+  | "aegis-llm"
+  | "ira"
   | "atlas"
-  | "semantic-memory"
-  | "eon";
+  | "semantic-memory";
 
 export interface ProjectPlaygroundProps {
   type: PlaygroundType;
@@ -152,7 +153,7 @@ function TruthBuySimulator({ compact }: { compact?: boolean }) {
           })}
         </div>
         <span className="mono text-[10px] uppercase tracking-wider text-zinc-500">
-          TruthBuy Pipeline
+          BuyWise Pipeline
         </span>
       </div>
 
@@ -1167,6 +1168,153 @@ function EonAgentSimulator({ compact }: { compact?: boolean }) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* 6. AEGISLLM ZERO-TRUST FIREWALL SIMULATOR                                  */
+/* -------------------------------------------------------------------------- */
+
+interface AegisSample {
+  id: string;
+  surface: "Quill · Gemini" | "ProseMirror · Claude";
+  label: string;
+  rawPrompt: string;
+  findingLabel: string;
+  detector: string;
+  tokenValue: string;
+  placeholder: string;
+}
+
+const AEGIS_SAMPLES: AegisSample[] = [
+  {
+    id: "anthropic-key",
+    surface: "Quill · Gemini",
+    label: "API Key Leak",
+    rawPrompt: "Debug this proxy init: const client = new SDK({ apiKey: \"sk-ant-api03-99xK7vQp2Lm\" });",
+    findingLabel: "Anthropic Secret Key",
+    detector: "Regex + Shannon Entropy (4.62 bits)",
+    tokenValue: "sk-ant-api03-99xK7vQp2Lm",
+    placeholder: "<AEGIS_ANTHROPIC_KEY_1>",
+  },
+  {
+    id: "stripe-luhn",
+    surface: "ProseMirror · Claude",
+    label: "AWS + Payment Token",
+    rawPrompt: "Verify fixture card 4532015112830366 against AWS_KEY=AKIAIOSFODNN7EXAMPLE in staging.",
+    findingLabel: "AWS Key + Luhn Card",
+    detector: "Regex + Luhn Checksum PASS",
+    tokenValue: "AKIAIOSFODNN7EXAMPLE",
+    placeholder: "<AEGIS_AWS_ACCESS_KEY_1>",
+  },
+];
+
+function AegisLlmSimulator({ compact }: { compact?: boolean }) {
+  const [sampleIdx, setSampleIdx] = useState(0);
+  const [decision, setDecision] = useState<"pending" | "redacted" | "bypassed">("redacted");
+  const sample = AEGIS_SAMPLES[sampleIdx];
+
+  const redactedPrompt = useMemo(() => {
+    let text = sample.rawPrompt.replace(sample.tokenValue, sample.placeholder);
+    if (sample.id === "stripe-luhn") {
+      text = text.replace("4532015112830366", "<AEGIS_CARD_LUHN_1>");
+    }
+    return text;
+  }, [sample]);
+
+  const wirePayload = decision === "bypassed" ? sample.rawPrompt : redactedPrompt;
+
+  return (
+    <div className="space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5">
+          {AEGIS_SAMPLES.map((s, idx) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => {
+                setSampleIdx(idx);
+                setDecision("redacted");
+              }}
+              className={cn(
+                "mono rounded-md border px-2.5 py-1 text-[11px] transition-colors",
+                sampleIdx === idx
+                  ? "border-white/50 bg-white/10 text-white"
+                  : "border-white/[0.08] bg-white/[0.02] text-zinc-400 hover:text-zinc-200"
+              )}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+
+        <span className="mono text-[10px] uppercase tracking-wider text-zinc-400">
+          {sample.surface} · 150ms Scan
+        </span>
+      </div>
+
+      {/* Shadow DOM Pill Simulation */}
+      <div className="rounded-lg border border-white/[0.1] bg-black p-3 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <ShieldAlert className="h-3.5 w-3.5 text-white" />
+            <span className="mono text-[11px] text-white font-medium">
+              #aegis-privacy-root · {sample.findingLabel}
+            </span>
+          </div>
+          <span className="mono text-[10px] text-zinc-400">{sample.detector}</span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+          <button
+            type="button"
+            onClick={() => setDecision("redacted")}
+            className={cn(
+              "mono rounded px-2.5 py-1 text-[11px] border transition-colors",
+              decision === "redacted"
+                ? "border-white bg-white text-black font-semibold"
+                : "border-white/15 text-zinc-300 hover:border-white/35"
+            )}
+          >
+            [Redact All]
+          </button>
+          <button
+            type="button"
+            onClick={() => setDecision("bypassed")}
+            className={cn(
+              "mono rounded px-2.5 py-1 text-[11px] border transition-colors",
+              decision === "bypassed"
+                ? "border-white/50 bg-white/10 text-white"
+                : "border-white/15 text-zinc-400 hover:text-zinc-200"
+            )}
+          >
+            [Leave as is]
+          </button>
+        </div>
+      </div>
+
+      {/* Outgoing MAIN-world Wire Payload */}
+      <div className="rounded-lg border border-white/[0.08] bg-[#06070a] p-3">
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <span className="mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+            MAIN-World fetch / batchexecute Wire Body
+          </span>
+          <span
+            className={cn(
+              "mono text-[10px] uppercase px-2 py-0.5 rounded border",
+              decision === "bypassed"
+                ? "border-white/20 text-zinc-400"
+                : "border-white/40 bg-white/10 text-white"
+            )}
+          >
+            {decision === "bypassed" ? "Passthrough" : "Secret Scrubbed"}
+          </span>
+        </div>
+        <p className={cn("mono text-zinc-300 break-all leading-relaxed", compact ? "text-[11px]" : "text-xs")}>
+          {wirePayload}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
 /* MAIN EXPORT                                                                */
 /* -------------------------------------------------------------------------- */
 
@@ -1178,11 +1326,12 @@ export function ProjectPlayground({ type, compact = false }: ProjectPlaygroundPr
         compact ? "p-3.5" : "p-5"
       )}
     >
-      {type === "truthbuy" && <TruthBuySimulator compact={compact} />}
+      {type === "buywise" && <TruthBuySimulator compact={compact} />}
       {type === "llm-router" && <LLMRouterSimulator compact={compact} />}
+      {type === "aegis-llm" && <AegisLlmSimulator compact={compact} />}
+      {type === "ira" && <EonAgentSimulator compact={compact} />}
       {type === "atlas" && <AtlasGisSimulator compact={compact} />}
       {type === "semantic-memory" && <SemanticMemorySimulator compact={compact} />}
-      {type === "eon" && <EonAgentSimulator compact={compact} />}
     </div>
   );
 }

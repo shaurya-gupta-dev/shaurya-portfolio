@@ -38,8 +38,8 @@ const projectBlueprints: Record<
   string,
   { code: string; stages: BlueprintStage[] }
 > = {
-  "06": {
-    code: "PIPE // 06-R1",
+  "07": {
+    code: "PIPE // 07-R1",
     stages: [
       { label: "Prompt", detail: "Multi-turn CLI" },
       { label: "DeepSeek-R1", detail: "HF Inference" },
@@ -47,8 +47,8 @@ const projectBlueprints: Record<
       { label: "Output", detail: "Verified Reply" },
     ],
   },
-  "07": {
-    code: "PIPE // 07-ASR",
+  "08": {
+    code: "PIPE // 08-ASR",
     stages: [
       { label: "Audio In", detail: "Mic Stream" },
       { label: "Porcupine", detail: "Wake Trigger" },
@@ -56,8 +56,8 @@ const projectBlueprints: Record<
       { label: "TTS", detail: "Voice Reply" },
     ],
   },
-  "08": {
-    code: "SUITE // 08-GEN",
+  "09": {
+    code: "SUITE // 09-GEN",
     stages: [
       { label: "Brief", detail: "Topic / Draft" },
       { label: "Captions", detail: "Tone Hooks" },
@@ -65,8 +65,8 @@ const projectBlueprints: Record<
       { label: "Scripts", detail: "Video Polish" },
     ],
   },
-  "09": {
-    code: "OPS // 09-AWS",
+  "10": {
+    code: "OPS // 10-AWS",
     stages: [
       { label: "Targets", detail: "Endpoints & IAM" },
       { label: "Probe", detail: "Drift Scan" },
@@ -74,8 +74,8 @@ const projectBlueprints: Record<
       { label: "Verify", detail: "Health Pass" },
     ],
   },
-  "10": {
-    code: "PIPE // 10-EVL",
+  "11": {
+    code: "PIPE // 11-EVL",
     stages: [
       { label: "Suite", detail: "Test Prompts" },
       { label: "Runner", detail: "Batch LLM Call" },
@@ -83,26 +83,26 @@ const projectBlueprints: Record<
       { label: "Scorecard", detail: "Pass Matrix" },
     ],
   },
-  "11": {
-    code: "API // 11-JWT",
+  "12": {
+    code: "GIS // 12-SIH",
     stages: [
-      { label: "Login", detail: "Credential Post" },
-      { label: "Signer", detail: "JWT Issue" },
-      { label: "Guard", detail: "Scope Check" },
-      { label: "Refresh", detail: "Token Rotate" },
+      { label: "NDEM / Bhuvan", detail: "Satellite Feeds" },
+      { label: "NDMA Layers", detail: "Hazard Zones" },
+      { label: "Spatial Join", detail: "Risk Scoring" },
+      { label: "Triage Map", detail: "Crisis View" },
     ],
   },
-  "12": {
-    code: "VEC // 12-CHK",
+  "13": {
+    code: "VEC // 13-MEM",
     stages: [
       { label: "Corpus", detail: "Chunk Split" },
       { label: "Embed", detail: "Dense Vectors" },
       { label: "FAISS", detail: "Cosine Top-K" },
-      { label: "Recall", detail: "Overlap Score" },
+      { label: "Recall", detail: "Ranked Memory" },
     ],
   },
-  "13": {
-    code: "UI // 13-SSE",
+  "14": {
+    code: "UI // 14-SSE",
     stages: [
       { label: "Prompt", detail: "Client Turn" },
       { label: "Flask SSE", detail: "Chunk Stream" },
@@ -110,8 +110,8 @@ const projectBlueprints: Record<
       { label: "Viewport", detail: "Live Render" },
     ],
   },
-  "14": {
-    code: "CLI // 14-CTX",
+  "15": {
+    code: "CLI // 15-CTX",
     stages: [
       { label: "Repo Tree", detail: "Ignore Rules" },
       { label: "Counter", detail: "Token Budget" },
@@ -119,8 +119,8 @@ const projectBlueprints: Record<
       { label: "Bundle", detail: "Prompt Pack" },
     ],
   },
-  "15": {
-    code: "RAG // 15-DOC",
+  "16": {
+    code: "RAG // 16-DOC",
     stages: [
       { label: "PDFs", detail: "Semantic Chunk" },
       { label: "Hybrid", detail: "Dense + Filter" },
@@ -128,8 +128,8 @@ const projectBlueprints: Record<
       { label: "Answer", detail: "Page Citations" },
     ],
   },
-  "16": {
-    code: "GRAPH // 16-MAS",
+  "17": {
+    code: "GRAPH // 17-MAS",
     stages: [
       { label: "Planner", detail: "Task Graph" },
       { label: "Workers", detail: "Tool Dispatch" },
@@ -137,8 +137,8 @@ const projectBlueprints: Record<
       { label: "Dossier", detail: "Typed Report" },
     ],
   },
-  "17": {
-    code: "LAB // 17-ML",
+  "18": {
+    code: "LAB // 18-ML",
     stages: [
       { label: "Tensors", detail: "NumPy / PyTorch" },
       { label: "Train", detail: "Loss & Grad" },

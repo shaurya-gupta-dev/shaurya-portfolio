@@ -16,8 +16,6 @@ interface AllPostsProps {
   onOpenContact?: (presetTopic?: string) => void;
 }
 
-const DEFAULT_CATEGORIES = ["All", "Programming", "Personal", "Thoughts"];
-
 const getLeadThesis = (post: Post): string => {
   const firstParagraph = post.content
     .split("\n\n")
@@ -39,10 +37,7 @@ const AllPosts = ({ onOpenContact }: AllPostsProps) => {
   const prefersReducedMotion = useReducedMotion();
 
   const categories = useMemo(() => {
-    const extra = posts
-      .map((p) => p.category)
-      .filter((c) => !DEFAULT_CATEGORIES.includes(c));
-    return [...DEFAULT_CATEGORIES, ...Array.from(new Set(extra))];
+    return ["All", ...Array.from(new Set(posts.map((p) => p.category)))];
   }, []);
 
   const categoryCounts = useMemo(() => {
